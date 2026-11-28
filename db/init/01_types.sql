@@ -10,3 +10,11 @@ CREATE TYPE tag_color AS ENUM ('red','orange','yellow','green','teal','blue','pu
 CREATE TYPE event_type AS ENUM ('created','title_changed','description_changed','priority_changed','deadline_changed',
                                 'effort_changed','assignee_added','assignee_removed',
                                 'column_changed','panel_changed','restored_from_archive','tag_added','tag_removed');
+
+
+CREATE FUNCTION set_updated_at() RETURNS trigger AS $$
+    BEGIN
+        NEW.updated_at := now();
+        RETURN NEW;
+    END;
+$$ LANGUAGE plpgsql;
