@@ -1,0 +1,18 @@
+# Sekrety
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node (frontend, Etap 4)
+node_modules/
+dist/
+
+# System / edytory
+.DS_Store
+.idea/
+.vscode/
