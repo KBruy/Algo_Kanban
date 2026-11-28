@@ -14,3 +14,23 @@ FROM cards c JOIN board_columns bc ON bc.id = c.column_id LEFT JOIN (
             restored_at
             FROM card_events GROUP BY card_id
         ) ev ON ev.card_id = c.id;
+
+
+-- karty obecnie w done z datą ostatniego wejścia do Done (=data zamknięcia)
+
+CREATE VIEW v_closed_cards AS
+    SELECT cs.card_id, c.title, c.panel_id, p.name
+    AS panel_name, c.category_id, cat.name
+    AS category_name, cs.status_since
+    AS closed_at, cs.is_archived
+FROM v_card_status cs
+JOIN cards c ON c.id = cs.card_id
+JOIN panels p ON p.id = c.panel_id
+JOIN categories cat ON cat.id = c.category_id
+WHERE cs.is_done;
+
+-- zamknięte karty połączone z przypisanymi osobami (jeden wiersz na parę karta-osoba)
+CREATE VIEW v_closed_card_assignees AS
+    SELECT cc.*, ca.user_id
+    FROM v_closed_cards vcc
+    JOIN card_assignees ca ON ca.card_id = cc.card_id;
