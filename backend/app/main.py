@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI
 from psycopg import Connection
 
 from app.db import get_conn, pool
-from app.routers import auth
+from app.routers import auth, users
 
 
 @asynccontextmanager
@@ -16,6 +16,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Algo Kanban API", lifespan=lifespan)
 app.include_router(auth.router)
+app.include_router(users.router)
 
 
 @app.get("/health")

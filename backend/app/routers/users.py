@@ -1,0 +1,53 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from psycopg import Connection, errors
+from pydantic import BaseModel, EmailStr
+
+from app.db import get_conn
+from app.deps import require_admin
+from app.security import hash_password
+
+router = APIRouter(prefix="/users", tags=["users"])
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    first_name: str
+    last_name: str
+
+
+class UserDeactivate(BaseModel):
+    new_pm_id: int | None = None
+
+
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])
+def create_user(data: UserCreate, conn: Connection = Depends(get_conn)):
+    try:
+        user = conn.execute(
+            "INSERT INTO users (email, password_hash) VALUES (%s, %s) RETURNING id, email, role",
+            (data.email, hash_password(data.password)),
+        ).fetchone()
+    except errors.UniqueViolation:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Konto z tym e-mailem już istnieje")
+
+    conn.execute(
+        "INSERT INTO user_profiles (user_id, first_name, last_name) VALUES (%s, %s, %s)",
+        (user["id"], data.first_name, data.last_name),
+    )
+    return user
+
+
+@router.post("/{user_id}/deactivate", status_code=status.HTTP_204_NO_CONTENT)
+def deactivate_user(
+    user_id: int,
+    data: UserDeactivate,
+    conn: Connection = Depends(get_conn),
+    admin: dict = Depends(require_admin),
+):
+    try:
+        conn.execute(
+            "CALL deactivate_user(%s, %s, %s)",
+            (user_id, admin["id"], data.new_pm_id),
+        )
+    except errors.RaiseException as e:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, e.diag.message_primary)
