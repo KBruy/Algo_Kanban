@@ -5,7 +5,7 @@ from psycopg import Connection
 
 from app.db import get_conn, pool
 from app.errors import register_error_handlers
-from app.routers import auth, cards, categories, panels, users
+from app.routers import auth, cards, categories, panels, stats, users
 
 
 @asynccontextmanager
@@ -21,6 +21,7 @@ app.include_router(users.router)
 app.include_router(categories.router)
 app.include_router(panels.router)
 app.include_router(cards.router)
+app.include_router(stats.router)
 register_error_handlers(app)
 
 
