@@ -27,7 +27,7 @@ BEGIN
        END IF;
 
        IF p_deadline < current_date THEN
-          RAISE EXCEPTION 'Deadline nie moze być w przeszłości';
+          RAISE EXCEPTION 'Deadline nie może być w przeszłości';
         END IF;
 
     IF (SELECT count(*) FROM users WHERE id = ANY (p_assignee_ids) AND is_active) <> cardinality(p_assignee_ids) THEN RAISE EXCEPTION 'Przypisać mozna tylko aktywne konta';
