@@ -1,6 +1,8 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from psycopg import Connection, errors
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
 from app.db import get_conn
 from app.deps import require_admin
@@ -10,10 +12,11 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 class UserCreate(BaseModel):
-    email: EmailStr
-    password: str
-    first_name: str
-    last_name: str
+    email: EmailStr = Field(max_length=254)
+    password: str = Field(min_length=8, max_length=72)  # bcrypt bierze max 72 bajty
+    # strip_whitespace: same spacje nie przejdą jako imię
+    first_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+    last_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 
 
 class UserDeactivate(BaseModel):
