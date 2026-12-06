@@ -1,4 +1,5 @@
 -- Algo Kanban: wygenerowane dane testowe (fikcyjne osoby)
+-- Hasło wszystkich kont testowych: algo1234 (hash bcrypt)
 
 INSERT INTO fields_of_study (name, short_name) VALUES
     ('Informatyczne Systemy Automatyki', 'ISA'),
@@ -7,14 +8,14 @@ INSERT INTO fields_of_study (name, short_name) VALUES
     ('Inżynieria Systemów', 'INS');
 
 INSERT INTO users (email, password_hash, role, must_change_password) VALUES
-    ('anna.kowalska@example.com',    '$2b$12$hash', 'admin',  false),  -- 1
-    ('jan.nowak@example.com',        '$2b$12$hash', 'admin',  false),  -- 2
-    ('piotr.zielinski@example.com',  '$2b$12$hash', 'member', false),  -- 3
-    ('ewa.wisniewska@example.com',   '$2b$12$hash', 'member', false),  -- 4
-    ('marek.wojcik@example.com',     '$2b$12$hash', 'member', false),  -- 5
-    ('ola.kaminska@example.com',     '$2b$12$hash', 'member', true),   -- 6
-    ('tomasz.lewandowski@example.com','$2b$12$hash','member', false),  -- 7
-    ('dr.adam.mazur@example.com',    '$2b$12$hash', 'member', false);  -- 8
+    ('anna.kowalska@example.com',    '$2b$12$Kmna0Brf93BP7/.xURw3guHD8wT3Pjz44IZerPMBiZtAx/EqHCgIS', 'admin',  false),  -- 1
+    ('jan.nowak@example.com',        '$2b$12$Kmna0Brf93BP7/.xURw3guHD8wT3Pjz44IZerPMBiZtAx/EqHCgIS', 'admin',  false),  -- 2
+    ('piotr.zielinski@example.com',  '$2b$12$Kmna0Brf93BP7/.xURw3guHD8wT3Pjz44IZerPMBiZtAx/EqHCgIS', 'member', false),  -- 3
+    ('ewa.wisniewska@example.com',   '$2b$12$Kmna0Brf93BP7/.xURw3guHD8wT3Pjz44IZerPMBiZtAx/EqHCgIS', 'member', false),  -- 4
+    ('marek.wojcik@example.com',     '$2b$12$Kmna0Brf93BP7/.xURw3guHD8wT3Pjz44IZerPMBiZtAx/EqHCgIS', 'member', false),  -- 5
+    ('ola.kaminska@example.com',     '$2b$12$Kmna0Brf93BP7/.xURw3guHD8wT3Pjz44IZerPMBiZtAx/EqHCgIS', 'member', true),   -- 6
+    ('tomasz.lewandowski@example.com','$2b$12$Kmna0Brf93BP7/.xURw3guHD8wT3Pjz44IZerPMBiZtAx/EqHCgIS','member', false),  -- 7
+    ('dr.adam.mazur@example.com',    '$2b$12$Kmna0Brf93BP7/.xURw3guHD8wT3Pjz44IZerPMBiZtAx/EqHCgIS', 'member', false);  -- 8
 
 INSERT INTO user_profiles (user_id, first_name, last_name, student_number, club_function,
                            field_of_study_id, study_year, department, github_url) VALUES
