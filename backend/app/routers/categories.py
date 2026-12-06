@@ -54,6 +54,8 @@ def list_columns(category_id: int, conn: Connection = Depends(get_conn)):
              dependencies=[Depends(require_admin)])
 def create_column(category_id: int, data: ColumnCreate, conn: Connection = Depends(get_conn)):
     get_category_or_404(conn, category_id)
+    # blokada kategorii: równoległe dodawanie kolumn nie dostanie tej samej pozycji
+    conn.execute("SELECT 1 FROM categories WHERE id = %s FOR UPDATE", (category_id,))
     # nowa kolumna trafia tuż przed Done, Done zostaje ostatnia
     position = conn.execute(
         "SELECT coalesce(max(position), 0) + 1 AS position FROM board_columns"
