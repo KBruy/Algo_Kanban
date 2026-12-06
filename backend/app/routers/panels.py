@@ -12,7 +12,7 @@ class PanelCreate(BaseModel):
     category_id: int
     name: str = Field(min_length=1, max_length=80)
     pm_id: int
-    repo_url: str | None = Field(default=None, pattern=r"^https://github\.com/.+")
+    repo_url: str | None = Field(default=None, max_length=255, pattern=r"^https://github\.com/.+")
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])
@@ -23,6 +23,8 @@ def create_panel(data: PanelCreate, conn: Connection = Depends(get_conn)):
     if pm is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "PM-em może być tylko aktywne konto")
 
+    # blokada kategorii: równoległe tworzenie paneli nie dostanie tej samej pozycji
+    conn.execute("SELECT 1 FROM categories WHERE id = %s FOR UPDATE", (data.category_id,))
     return conn.execute(
         "INSERT INTO panels (category_id, name, repo_url, pm_id, position)"
         " VALUES (%s, %s, %s, %s,"

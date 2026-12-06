@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from psycopg import Connection, errors
-from pydantic import BaseModel, EmailStr, Field, StringConstraints
+from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
 
 from app.db import get_conn
 from app.deps import require_admin
@@ -17,6 +17,14 @@ class UserCreate(BaseModel):
     # strip_whitespace: same spacje nie przejdą jako imię
     first_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
     last_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
+    @field_validator("password")
+    @classmethod
+    def password_bytes(cls, v: str) -> str:
+        # bcrypt liczy bajty, a polskie znaki mają po 2 bajty w UTF-8
+        if len(v.encode()) > 72:
+            raise ValueError("Hasło jest za długie (max 72 bajty)")
+        return v
 
 
 class UserDeactivate(BaseModel):

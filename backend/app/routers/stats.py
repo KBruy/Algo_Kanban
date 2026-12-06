@@ -84,7 +84,7 @@ def members(q: str | None = None, field_of_study_id: int | None = None,
                                 HAVING count(DISTINCT t.name) = cardinality(%(sections)s::text[])))
         ORDER BY m.last_name, m.first_name
         """,
-        {"q": q.strip() if q else None, "field": field_of_study_id, "sections": sections},
+        {"q": q.strip() if q else None, "field": field_of_study_id, "sections": sorted(set(sections))},  # bez powtórzeń
     ).fetchall()
     # licznik aktywnych członków (bez opiekuna)
     active_count = sum(1 for r in rows if r["is_active"] and r["club_function"] != "supervisor")
