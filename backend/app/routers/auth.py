@@ -1,13 +1,20 @@
+import hashlib
+import logging
+import secrets
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from psycopg import Connection
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+from app.config import settings
 
 from app.db import get_conn
 from app.deps import get_current_user
 from app.security import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+log = logging.getLogger("uvicorn.error")
 
 
 class PasswordChange(BaseModel):
@@ -21,6 +28,15 @@ class PasswordChange(BaseModel):
         if len(v.encode()) > 72:
             raise ValueError("Hasło jest za długie (max 72 bajty)")
         return v
+
+
+class ForgotPassword(BaseModel):
+    email: EmailStr
+
+
+def hash_token(token: str) -> str:
+    """W bazie trzymamy tylko SHA-256 tokenu (64 znaki hex), sam token idzie w mailu."""
+    return hashlib.sha256(token.encode()).hexdigest()
 
 
 @router.post("/login")
@@ -56,3 +72,26 @@ def change_password(data: PasswordChange, conn: Connection = Depends(get_conn),
         "UPDATE users SET password_hash = %s, must_change_password = false WHERE id = %s",
         (hash_password(data.new_password), user["id"]),
     )
+
+
+@router.post("/forgot-password", status_code=status.HTTP_204_NO_CONTENT)
+def forgot_password(data: ForgotPassword, conn: Connection = Depends(get_conn)):
+    """Reset hasła, krok 1: jednorazowy link ważny godzinę.
+
+    Odpowiedź jest zawsze taka sama, żeby nie zdradzać, czy konto istnieje.
+    """
+    user = conn.execute(
+        "SELECT id, email FROM users WHERE lower(email) = lower(%s) AND is_active",
+        (data.email,),
+    ).fetchone()
+    if user is None:
+        return
+    token = secrets.token_urlsafe(32)
+    conn.execute(
+        "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)"
+        " VALUES (%s, %s, now() + interval '1 hour')",
+        (user["id"], hash_token(token)),
+    )
+    # zamiast wysyłki maila: link w konsoli backendu
+    log.info("Reset hasła dla %s: %s/reset-password?token=%s",
+             user["email"], settings.frontend_url, token)
