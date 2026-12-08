@@ -1,12 +1,26 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from psycopg import Connection
+from pydantic import BaseModel, Field, field_validator
 
 from app.db import get_conn
 from app.deps import get_current_user
-from app.security import create_access_token, verify_password
+from app.security import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+class PasswordChange(BaseModel):
+    old_password: str
+    new_password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("new_password")
+    @classmethod
+    def password_bytes(cls, v: str) -> str:
+        # bcrypt liczy bajty, a polskie znaki mają po 2 bajty w UTF-8
+        if len(v.encode()) > 72:
+            raise ValueError("Hasło jest za długie (max 72 bajty)")
+        return v
 
 
 @router.post("/login")
@@ -26,3 +40,19 @@ def login(
 @router.get("/me")
 def me(user: dict = Depends(get_current_user)):
     return user
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(data: PasswordChange, conn: Connection = Depends(get_conn),
+                    user: dict = Depends(get_current_user)):
+    """Zmiana własnego hasła; zdejmuje wymóg zmiany hasła po pierwszym logowaniu."""
+    current = conn.execute("SELECT password_hash FROM users WHERE id = %s",
+                           (user["id"],)).fetchone()
+    if not verify_password(data.old_password, current["password_hash"]):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Obecne hasło jest niepoprawne")
+    if data.new_password == data.old_password:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nowe hasło musi się różnić od obecnego")
+    conn.execute(
+        "UPDATE users SET password_hash = %s, must_change_password = false WHERE id = %s",
+        (hash_password(data.new_password), user["id"]),
+    )
