@@ -67,3 +67,25 @@ def update_my_sections(data: SectionsUpdate, conn: Connection = Depends(get_conn
     conn.execute("INSERT INTO user_tags (user_id, tag_id) SELECT %s, unnest(%s::int[])",
                  (user["id"], tag_ids))
     return conn.execute(PROFILE_SELECT, (user["id"],)).fetchone()
+
+
+@router.get("/users/{user_id}/profile", dependencies=[Depends(get_current_user)])
+def get_profile(user_id: int, conn: Connection = Depends(get_conn)):
+    """Profil członka (po kliknięciu avatara) z jego zadaniami na tablicy (bez archiwum)."""
+    profile = conn.execute(PROFILE_SELECT, (user_id,)).fetchone()
+    if profile is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Taki członek nie istnieje")
+    profile["cards"] = conn.execute(
+        "SELECT c.id, c.title, c.priority, c.deadline, bc.name AS column_name, bc.is_done,"
+        "       p.name AS panel_name, cat.name AS category_name"
+        " FROM card_assignees ca"
+        " JOIN cards c            ON c.id = ca.card_id"
+        " JOIN v_card_status cs   ON cs.card_id = c.id"
+        " JOIN board_columns bc   ON bc.id = c.column_id"
+        " JOIN panels p           ON p.id = c.panel_id"
+        " JOIN categories cat     ON cat.id = c.category_id"
+        " WHERE ca.user_id = %s AND NOT cs.is_archived AND p.is_active"
+        " ORDER BY bc.is_done, c.deadline NULLS LAST, c.id",
+        (user_id,),
+    ).fetchall()
+    return profile
