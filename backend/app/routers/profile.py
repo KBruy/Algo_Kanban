@@ -1,0 +1,50 @@
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from psycopg import Connection
+from pydantic import BaseModel, Field
+
+from app.db import get_conn
+from app.deps import get_current_user
+
+router = APIRouter(tags=["profile"])
+
+PROFILE_SELECT = (
+    "SELECT user_id, email, role, is_active, first_name, last_name, student_number,"
+    " club_function, study_year, department, field_of_study_id, field_short_name,"
+    " field_name, github_url, avatar_path, sections, completed_count"
+    " FROM v_member_list WHERE user_id = %s"
+)
+
+
+class ProfileUpdate(BaseModel):
+    """Pola, które członek zmienia sam (imię, nazwisko, indeks i funkcję zmienia admin)."""
+    github_url: str | None = Field(default=None, max_length=255,
+                                   pattern=r"^https://github\.com/.+")
+    field_of_study_id: int | None = None
+    study_year: Literal["1", "2", "3", "4", "5", "5+"] | None = None
+    department: str | None = Field(default=None, min_length=1, max_length=150)
+
+
+@router.patch("/me/profile")
+def update_my_profile(data: ProfileUpdate, conn: Connection = Depends(get_conn),
+                      user: dict = Depends(get_current_user)):
+    changes = data.model_dump(exclude_unset=True)  # tylko wysłane pola; null czyści pole
+
+    # opiekun ma tylko katedrę, student nie ma katedry (to samo pilnuje CHECK w bazie)
+    function = conn.execute("SELECT club_function FROM user_profiles WHERE user_id = %s",
+                            (user["id"],)).fetchone()["club_function"]
+    if function == "supervisor" and (changes.get("study_year") or changes.get("field_of_study_id")):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Opiekun nie ma kierunku ani roku studiów")
+    if function != "supervisor" and changes.get("department"):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Katedrę ma tylko opiekun koła")
+    if changes.get("field_of_study_id") is not None and conn.execute(
+            "SELECT 1 FROM fields_of_study WHERE id = %s", (changes["field_of_study_id"],)
+    ).fetchone() is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Taki kierunek nie istnieje")
+
+    for field, value in changes.items():
+        # nazwa kolumny pochodzi z modelu (stała lista), wartość idzie jako parametr
+        conn.execute(f"UPDATE user_profiles SET {field} = %s WHERE user_id = %s",
+                     (value, user["id"]))
+    return conn.execute(PROFILE_SELECT, (user["id"],)).fetchone()
