@@ -17,8 +17,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 log = logging.getLogger("uvicorn.error")
 
 
-class PasswordChange(BaseModel):
-    old_password: str
+class NewPassword(BaseModel):
+    """Wspólne zasady nowego hasła (zmiana i reset)."""
     new_password: str = Field(min_length=8, max_length=72)
 
     @field_validator("new_password")
@@ -28,6 +28,14 @@ class PasswordChange(BaseModel):
         if len(v.encode()) > 72:
             raise ValueError("Hasło jest za długie (max 72 bajty)")
         return v
+
+
+class PasswordChange(NewPassword):
+    old_password: str
+
+
+class PasswordReset(NewPassword):
+    token: str
 
 
 class ForgotPassword(BaseModel):
@@ -95,3 +103,21 @@ def forgot_password(data: ForgotPassword, conn: Connection = Depends(get_conn)):
     # zamiast wysyłki maila: link w konsoli backendu
     log.info("Reset hasła dla %s: %s/reset-password?token=%s",
              user["email"], settings.frontend_url, token)
+
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(data: PasswordReset, conn: Connection = Depends(get_conn)):
+    """Reset hasła, krok 2: token z linku można użyć raz i tylko przed upływem godziny."""
+    token = conn.execute(
+        "UPDATE password_reset_tokens SET used_at = now()"
+        " WHERE token_hash = %s AND used_at IS NULL AND expires_at > now()"
+        " RETURNING user_id",
+        (hash_token(data.token),),
+    ).fetchone()
+    if token is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Link wygasł albo został już użyty")
+    conn.execute(
+        "UPDATE users SET password_hash = %s, must_change_password = false"
+        " WHERE id = %s AND is_active",
+        (hash_password(data.new_password), token["user_id"]),
+    )
