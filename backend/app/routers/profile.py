@@ -48,3 +48,22 @@ def update_my_profile(data: ProfileUpdate, conn: Connection = Depends(get_conn),
         conn.execute(f"UPDATE user_profiles SET {field} = %s WHERE user_id = %s",
                      (value, user["id"]))
     return conn.execute(PROFILE_SELECT, (user["id"],)).fetchone()
+
+
+class SectionsUpdate(BaseModel):
+    tag_ids: list[int] = Field(max_length=50)
+
+
+@router.put("/me/sections")
+def update_my_sections(data: SectionsUpdate, conn: Connection = Depends(get_conn),
+                       user: dict = Depends(get_current_user)):
+    """Sekcje w profilu = tagi kategorii; cała lista jest podmieniana naraz."""
+    tag_ids = sorted(set(data.tag_ids))
+    found = conn.execute("SELECT count(*) AS n FROM tags WHERE id = ANY (%s::int[])",
+                         (tag_ids,)).fetchone()["n"]
+    if found != len(tag_ids):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Któraś z sekcji nie istnieje")
+    conn.execute("DELETE FROM user_tags WHERE user_id = %s", (user["id"],))
+    conn.execute("INSERT INTO user_tags (user_id, tag_id) SELECT %s, unnest(%s::int[])",
+                 (user["id"], tag_ids))
+    return conn.execute(PROFILE_SELECT, (user["id"],)).fetchone()
