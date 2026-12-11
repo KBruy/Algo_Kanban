@@ -1,5 +1,4 @@
 import hashlib
-import logging
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -8,13 +7,12 @@ from psycopg import Connection
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.config import settings
-
 from app.db import get_conn
 from app.deps import get_current_user
+from app.mailer import send_mail
 from app.security import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-log = logging.getLogger("uvicorn.error")
 
 
 class NewPassword(BaseModel):
@@ -100,9 +98,13 @@ def forgot_password(data: ForgotPassword, conn: Connection = Depends(get_conn)):
         " VALUES (%s, %s, now() + interval '1 hour')",
         (user["id"], hash_token(token)),
     )
-    # zamiast wysyłki maila: link w konsoli backendu
-    log.info("Reset hasła dla %s: %s/reset-password?token=%s",
-             user["email"], settings.frontend_url, token)
+    send_mail(
+        user["email"],
+        "Algo Kanban: reset hasła",
+        "Aby ustawić nowe hasło, otwórz link (ważny godzinę):\n"
+        f"{settings.frontend_url}/reset-password?token={token}\n\n"
+        "Jeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość.",
+    )
 
 
 @router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)

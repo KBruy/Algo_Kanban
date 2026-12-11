@@ -14,5 +14,13 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 480
     frontend_url: str = "http://localhost:5173"  # do linku w mailu z resetem hasła
 
+    # Mail (Gmail: smtp.gmail.com, port 587, hasło aplikacji). Puste SMTP_HOST = brak wysyłki.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
+    mail_console: bool = False  # tylko lokalnie: treść maili w konsoli zamiast wysyłki
+
 
 settings = Settings()
