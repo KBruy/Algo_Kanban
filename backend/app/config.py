@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     # Mail (Gmail: smtp.gmail.com, port 587, hasło aplikacji). Puste SMTP_HOST = brak wysyłki.
     smtp_host: str = ""
     smtp_port: int = 587
+    smtp_timeout: int = 10  # sekundy, żeby request nie wisiał na niedostępnym serwerze
     smtp_user: str = ""
     smtp_password: str = ""
     mail_from: str = ""

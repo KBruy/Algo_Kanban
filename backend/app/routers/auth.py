@@ -110,14 +110,26 @@ def forgot_password(data: ForgotPassword, conn: Connection = Depends(get_conn)):
 @router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
 def reset_password(data: PasswordReset, conn: Connection = Depends(get_conn)):
     """Reset hasła, krok 2: token z linku można użyć raz i tylko przed upływem godziny."""
+    token_hash = hash_token(data.token)
+    expired = HTTPException(status.HTTP_400_BAD_REQUEST, "Link wygasł albo został już użyty")
+    token = conn.execute(
+        "SELECT user_id FROM password_reset_tokens"
+        " WHERE token_hash = %s AND used_at IS NULL AND expires_at > now()",
+        (token_hash,),
+    ).fetchone()
+    if token is None:
+        raise expired
+    # Najpierw blokada użytkownika, potem tokenu: ta sama kolejność co w deactivate_user,
+    # więc obie operacje nie zakleszczą się nawzajem.
+    conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (token["user_id"],))
     token = conn.execute(
         "UPDATE password_reset_tokens SET used_at = now()"
         " WHERE token_hash = %s AND used_at IS NULL AND expires_at > now()"
         " RETURNING user_id",
-        (hash_token(data.token),),
+        (token_hash,),
     ).fetchone()
-    if token is None:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Link wygasł albo został już użyty")
+    if token is None:  # ktoś użył tego linku w międzyczasie
+        raise expired
     conn.execute(
         "UPDATE users SET password_hash = %s, must_change_password = false"
         " WHERE id = %s AND is_active",
