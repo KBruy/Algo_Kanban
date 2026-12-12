@@ -6,6 +6,8 @@ from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
 from app.db import get_conn
 from app.deps import require_admin
+from app.routers.auth import NewPassword
+from app.security import hash_password
 
 # Cały router tylko dla admina
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
@@ -95,3 +97,15 @@ def update_user(user_id: int, data: UserUpdate, conn: Connection = Depends(get_c
         " club_function FROM v_member_list WHERE user_id = %s",
         (user_id,),
     ).fetchone()
+
+
+@router.post("/users/{user_id}/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+def reset_user_password(user_id: int, data: NewPassword, conn: Connection = Depends(get_conn)):
+    """Awaryjny reset przez admina: hasło tymczasowe, które członek musi zmienić po zalogowaniu."""
+    user = conn.execute(
+        "UPDATE users SET password_hash = %s, must_change_password = true"
+        " WHERE id = %s AND is_active RETURNING id",
+        (hash_password(data.new_password), user_id),
+    ).fetchone()
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Takie aktywne konto nie istnieje")
