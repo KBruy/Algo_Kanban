@@ -32,11 +32,28 @@ class UserUpdate(BaseModel):
     student_number: str | None = Field(default=None, pattern=r"^[0-9]{6}$")  # null usuwa indeks
     email: EmailStr = Field(default=None, max_length=254)
     club_function: Literal["president", "vice_president", "board_member", "member", "supervisor"] = None
+    role: Literal["admin", "member"] = None
 
 
 @router.patch("/users/{user_id}")
 def update_user(user_id: int, data: UserUpdate, conn: Connection = Depends(get_conn)):
     changes = data.model_dump(exclude_unset=True)  # null w imieniu lub nazwisku daje 422
+
+    role = changes.pop("role", None)
+    if role is not None:
+        # Te same blokady i w tej samej kolejności co w deactivate_user (najpierw admini,
+        # potem konto), żeby dwie równoległe zmiany nie zostawiły aplikacji bez admina.
+        conn.execute("SELECT 1 FROM users WHERE role = 'admin' AND is_active FOR UPDATE")
+        user = conn.execute("SELECT role FROM users WHERE id = %s FOR UPDATE",
+                            (user_id,)).fetchone()
+        if user is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Takie konto nie istnieje")
+        if user["role"] == "admin" and role == "member" and conn.execute(
+                "SELECT 1 FROM users WHERE role = 'admin' AND is_active AND id <> %s", (user_id,)
+        ).fetchone() is None:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                                "Nie można odebrać roli ostatniemu aktywnemu adminowi")
+        conn.execute("UPDATE users SET role = %s WHERE id = %s", (role, user_id))
 
     profile = conn.execute("SELECT club_function FROM user_profiles WHERE user_id = %s FOR UPDATE",
                            (user_id,)).fetchone()
