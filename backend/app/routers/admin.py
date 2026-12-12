@@ -136,3 +136,25 @@ def create_tag(category_id: int, data: TagCreate, conn: Connection = Depends(get
         ).fetchone()
     except errors.UniqueViolation:
         raise HTTPException(status.HTTP_409_CONFLICT, "Taki tag już jest w tej kategorii")
+
+
+class TagUpdate(BaseModel):
+    """Wysyłasz tylko pola do zmiany."""
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)] = None
+    color: TagColor = None
+
+
+@router.patch("/tags/{tag_id}")
+def update_tag(tag_id: int, data: TagUpdate, conn: Connection = Depends(get_conn)):
+    changes = data.model_dump(exclude_unset=True)  # null daje 422
+    tag = conn.execute("SELECT id FROM tags WHERE id = %s FOR UPDATE", (tag_id,)).fetchone()
+    if tag is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Taki tag nie istnieje")
+    try:
+        for field, value in changes.items():
+            # nazwa kolumny pochodzi z modelu (stała lista), wartość idzie jako parametr
+            conn.execute(f"UPDATE tags SET {field} = %s WHERE id = %s", (value, tag_id))
+    except errors.UniqueViolation:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki tag już jest w tej kategorii")
+    return conn.execute("SELECT id, category_id, name, color FROM tags WHERE id = %s",
+                        (tag_id,)).fetchone()
