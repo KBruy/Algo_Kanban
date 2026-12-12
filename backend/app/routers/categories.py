@@ -50,6 +50,16 @@ def list_columns(category_id: int, conn: Connection = Depends(get_conn)):
     ).fetchall()
 
 
+@router.get("/{category_id}/tags", dependencies=[Depends(get_current_user)])
+def list_tags(category_id: int, conn: Connection = Depends(get_conn)):
+    """Tagi kategorii: do filtra tablicy, do karty i do wyboru sekcji w profilu."""
+    get_category_or_404(conn, category_id)
+    return conn.execute(
+        "SELECT id, name, color FROM tags WHERE category_id = %s ORDER BY name",
+        (category_id,),
+    ).fetchall()
+
+
 @router.post("/{category_id}/columns", status_code=status.HTTP_201_CREATED,
              dependencies=[Depends(require_admin)])
 def create_column(category_id: int, data: ColumnCreate, conn: Connection = Depends(get_conn)):
