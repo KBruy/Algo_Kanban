@@ -109,3 +109,30 @@ def reset_user_password(user_id: int, data: NewPassword, conn: Connection = Depe
     ).fetchone()
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Takie aktywne konto nie istnieje")
+
+
+TagColor = Literal["red", "orange", "yellow", "green", "teal", "blue",
+                   "purple", "pink", "brown", "gray", "black", "white"]
+
+
+class TagCreate(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
+    color: TagColor
+
+
+@router.post("/categories/{category_id}/tags", status_code=status.HTTP_201_CREATED)
+def create_tag(category_id: int, data: TagCreate, conn: Connection = Depends(get_conn)):
+    category = conn.execute("SELECT is_active FROM categories WHERE id = %s",
+                            (category_id,)).fetchone()
+    if category is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kategoria nie istnieje")
+    if not category["is_active"]:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Kategoria jest zarchiwizowana")
+    try:
+        return conn.execute(
+            "INSERT INTO tags (category_id, name, color) VALUES (%s, %s, %s)"
+            " RETURNING id, category_id, name, color",
+            (category_id, data.name, data.color),
+        ).fetchone()
+    except errors.UniqueViolation:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki tag już jest w tej kategorii")
