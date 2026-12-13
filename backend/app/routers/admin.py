@@ -362,3 +362,46 @@ def delete_category(category_id: int, conn: Connection = Depends(get_conn)):
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
                             "Kategoria ma karty, można ją tylko zarchiwizować")
     conn.execute("DELETE FROM categories WHERE id = %s", (category_id,))
+
+
+@router.delete("/tags/{tag_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_tag(tag_id: int, conn: Connection = Depends(get_conn),
+               admin: dict = Depends(require_admin)):
+    """Usunięcie tagu kategorii; karty, które go miały, dostają wpis tag_removed w historii."""
+    if conn.execute("SELECT 1 FROM tags WHERE id = %s FOR UPDATE",
+                    (tag_id,)).fetchone() is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Taki tag nie istnieje")
+    conn.execute(
+        "INSERT INTO card_events (card_id, type, actor_id, tag_id, old_value)"
+        " SELECT ct.card_id, 'tag_removed', %s, t.id, t.name"
+        " FROM card_tags ct JOIN tags t ON t.id = ct.tag_id WHERE ct.tag_id = %s",
+        (admin["id"], tag_id),
+    )
+    conn.execute("DELETE FROM tags WHERE id = %s", (tag_id,))
+
+
+@router.delete("/columns/{column_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_column(column_id: int, conn: Connection = Depends(get_conn)):
+    """Usunięcie pustej kolumny (bez kart we wszystkich panelach); Done zostaje zawsze."""
+    column = conn.execute(
+        "SELECT category_id, position, is_done FROM board_columns WHERE id = %s", (column_id,)
+    ).fetchone()
+    if column is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Taka kolumna nie istnieje")
+    # blokada kategorii, jak przy dodawaniu i zmianie kolejności kolumn
+    conn.execute("SELECT 1 FROM categories WHERE id = %s FOR UPDATE", (column["category_id"],))
+    if column["is_done"]:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Kolumny Done nie można usunąć")
+    if conn.execute("SELECT 1 FROM cards WHERE column_id = %s", (column_id,)).fetchone():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Kolumna ma karty, najpierw je przenieś")
+    if conn.execute(
+        "SELECT count(*) AS n FROM board_columns WHERE category_id = %s AND NOT is_done",
+        (column["category_id"],),
+    ).fetchone()["n"] == 1:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "Przed Done musi zostać co najmniej jedna kolumna")
+    conn.execute("DELETE FROM board_columns WHERE id = %s", (column_id,))
+    # zamknięcie luki w pozycjach
+    conn.execute("UPDATE board_columns SET position = position - 1"
+                 " WHERE category_id = %s AND position > %s",
+                 (column["category_id"], column["position"]))
