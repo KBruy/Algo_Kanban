@@ -175,3 +175,27 @@ def create_field_of_study(data: FieldOfStudyCreate, conn: Connection = Depends(g
         ).fetchone()
     except errors.UniqueViolation:
         raise HTTPException(status.HTTP_409_CONFLICT, "Taki kierunek albo skrót już istnieje")
+
+
+class FieldOfStudyUpdate(BaseModel):
+    """Wysyłasz tylko pola do zmiany."""
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)] = None
+    short_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10)] = None
+
+
+@router.patch("/fields-of-study/{field_id}")
+def update_field_of_study(field_id: int, data: FieldOfStudyUpdate,
+                          conn: Connection = Depends(get_conn)):
+    changes = data.model_dump(exclude_unset=True)  # null daje 422
+    if conn.execute("SELECT 1 FROM fields_of_study WHERE id = %s FOR UPDATE",
+                    (field_id,)).fetchone() is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Taki kierunek nie istnieje")
+    try:
+        for field, value in changes.items():
+            # nazwa kolumny pochodzi z modelu (stała lista), wartość idzie jako parametr
+            conn.execute(f"UPDATE fields_of_study SET {field} = %s WHERE id = %s",
+                         (value, field_id))
+    except errors.UniqueViolation:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki kierunek albo skrót już istnieje")
+    return conn.execute("SELECT id, name, short_name FROM fields_of_study WHERE id = %s",
+                        (field_id,)).fetchone()
