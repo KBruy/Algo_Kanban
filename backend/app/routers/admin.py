@@ -231,3 +231,71 @@ def rename_column(column_id: int, data: ColumnRename, conn: Connection = Depends
     if column is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Taka kolumna nie istnieje")
     return column
+
+
+class ColumnOrder(BaseModel):
+    column_ids: list[int] = Field(min_length=1, max_length=50)  # kolumny bez Done, od lewej
+
+
+@router.put("/categories/{category_id}/columns/order")
+def reorder_columns(category_id: int, data: ColumnOrder, conn: Connection = Depends(get_conn)):
+    """Nowa kolejność kolumn po przeciągnięciu; Done zawsze zostaje ostatnia."""
+    # blokada kategorii, jak przy dodawaniu kolumny: pozycje zmienia jedna operacja naraz
+    if conn.execute("SELECT 1 FROM categories WHERE id = %s FOR UPDATE",
+                    (category_id,)).fetchone() is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kategoria nie istnieje")
+    current = conn.execute(
+        "SELECT id FROM board_columns WHERE category_id = %s AND NOT is_done",
+        (category_id,),
+    ).fetchall()
+    if len(data.column_ids) != len(set(data.column_ids)) \
+            or set(data.column_ids) != {c["id"] for c in current}:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "Podaj każdą kolumnę kategorii (oprócz Done) dokładnie raz")
+    # karta bez przypisanych stoi w pierwszej kolumnie, więc pierwszą może zostać tylko taka,
+    # poza którą nie ma kart bez przypisanych
+    if conn.execute(
+        "SELECT 1 FROM cards c JOIN board_columns bc ON bc.id = c.column_id"
+        " WHERE c.category_id = %s AND NOT bc.is_done AND c.column_id <> %s"
+        " AND NOT EXISTS (SELECT 1 FROM card_assignees ca WHERE ca.card_id = c.id)",
+        (category_id, data.column_ids[0]),
+    ).fetchone():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "Karty bez przypisanych muszą zostać w pierwszej kolumnie")
+    conn.execute(
+        "UPDATE board_columns bc SET position = o.ord"
+        " FROM unnest(%s::int[]) WITH ORDINALITY AS o(id, ord) WHERE bc.id = o.id",
+        (data.column_ids,),
+    )
+    conn.execute("UPDATE board_columns SET position = %s WHERE category_id = %s AND is_done",
+                 (len(data.column_ids) + 1, category_id))
+    return conn.execute(
+        "SELECT id, name, position, is_done FROM board_columns"
+        " WHERE category_id = %s ORDER BY position",
+        (category_id,),
+    ).fetchall()
+
+
+class PanelUpdate(BaseModel):
+    """Wysyłasz tylko pola do zmiany; null w repo_url usuwa link."""
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
+    repo_url: str | None = Field(default=None, max_length=255, pattern=r"^https://github\.com/.+")
+
+
+@router.patch("/panels/{panel_id}")
+def update_panel(panel_id: int, data: PanelUpdate, conn: Connection = Depends(get_conn)):
+    changes = data.model_dump(exclude_unset=True)  # null w nazwie daje 422
+    if conn.execute("SELECT 1 FROM panels WHERE id = %s FOR UPDATE",
+                    (panel_id,)).fetchone() is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Panel nie istnieje")
+    try:
+        for field, value in changes.items():
+            # nazwa kolumny pochodzi z modelu (stała lista), wartość idzie jako parametr
+            conn.execute(f"UPDATE panels SET {field} = %s WHERE id = %s", (value, panel_id))
+    except errors.UniqueViolation:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki panel już jest w tej kategorii")
+    return conn.execute(
+        "SELECT id, category_id, name, repo_url, pm_id, position, is_active"
+        " FROM panels WHERE id = %s",
+        (panel_id,),
+    ).fetchone()
