@@ -280,6 +280,7 @@ class PanelUpdate(BaseModel):
     """Wysyłasz tylko pola do zmiany; null w repo_url usuwa link."""
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] = None
     repo_url: str | None = Field(default=None, max_length=255, pattern=r"^https://github\.com/.+")
+    pm_id: int = None
 
 
 @router.patch("/panels/{panel_id}")
@@ -288,6 +289,10 @@ def update_panel(panel_id: int, data: PanelUpdate, conn: Connection = Depends(ge
     if conn.execute("SELECT 1 FROM panels WHERE id = %s FOR UPDATE",
                     (panel_id,)).fetchone() is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Panel nie istnieje")
+    if "pm_id" in changes and conn.execute(
+            "SELECT 1 FROM users WHERE id = %s AND is_active", (changes["pm_id"],)
+    ).fetchone() is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "PM-em może być tylko aktywne konto")
     try:
         for field, value in changes.items():
             # nazwa kolumny pochodzi z modelu (stała lista), wartość idzie jako parametr
@@ -299,3 +304,61 @@ def update_panel(panel_id: int, data: PanelUpdate, conn: Connection = Depends(ge
         " FROM panels WHERE id = %s",
         (panel_id,),
     ).fetchone()
+
+
+@router.post("/panels/{panel_id}/restore")
+def restore_panel(panel_id: int, conn: Connection = Depends(get_conn)):
+    """Przywrócenie zamkniętego panelu na tablicę (przycisk „Przywróć”)."""
+    panel = conn.execute(
+        "SELECT p.is_active, u.is_active AS pm_active, c.is_active AS category_active"
+        " FROM panels p JOIN users u ON u.id = p.pm_id JOIN categories c ON c.id = p.category_id"
+        " WHERE p.id = %s FOR UPDATE OF p",
+        (panel_id,),
+    ).fetchone()
+    if panel is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Panel nie istnieje")
+    if panel["is_active"]:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Panel nie jest zamknięty")
+    if not panel["category_active"]:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Kategoria panelu jest zarchiwizowana")
+    if not panel["pm_active"]:
+        # dezaktywacja przepina PM-a tylko w otwartych panelach
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "PM panelu ma nieaktywne konto, najpierw ustaw nowego PM-a")
+    return conn.execute(
+        "UPDATE panels SET is_active = true WHERE id = %s"
+        " RETURNING id, category_id, name, repo_url, pm_id, position, is_active",
+        (panel_id,),
+    ).fetchone()
+
+
+@router.post("/categories/{category_id}/archive")
+def archive_category(category_id: int, conn: Connection = Depends(get_conn)):
+    """Archiwizacja kategorii, gdy wszystkie jej panele są zamknięte (zostaje w statystykach)."""
+    category = conn.execute("SELECT is_active FROM categories WHERE id = %s FOR UPDATE",
+                            (category_id,)).fetchone()
+    if category is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kategoria nie istnieje")
+    if not category["is_active"]:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Kategoria jest już zarchiwizowana")
+    if conn.execute("SELECT 1 FROM panels WHERE category_id = %s AND is_active",
+                    (category_id,)).fetchone():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "Najpierw zamknij wszystkie panele kategorii")
+    return conn.execute(
+        "UPDATE categories SET is_active = false WHERE id = %s"
+        " RETURNING id, name, position, is_active",
+        (category_id,),
+    ).fetchone()
+
+
+@router.delete("/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_category(category_id: int, conn: Connection = Depends(get_conn)):
+    """Usunięcie kategorii bez żadnych kart (razem z jej panelami, kolumnami i tagami)."""
+    if conn.execute("SELECT 1 FROM categories WHERE id = %s FOR UPDATE",
+                    (category_id,)).fetchone() is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kategoria nie istnieje")
+    if conn.execute("SELECT 1 FROM cards WHERE category_id = %s", (category_id,)).fetchone():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "Kategoria ma karty, można ją tylko zarchiwizować")
+    conn.execute("DELETE FROM categories WHERE id = %s", (category_id,))
