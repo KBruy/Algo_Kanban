@@ -158,3 +158,20 @@ def update_tag(tag_id: int, data: TagUpdate, conn: Connection = Depends(get_conn
         raise HTTPException(status.HTTP_409_CONFLICT, "Taki tag już jest w tej kategorii")
     return conn.execute("SELECT id, category_id, name, color FROM tags WHERE id = %s",
                         (tag_id,)).fetchone()
+
+
+class FieldOfStudyCreate(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    short_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10)]
+
+
+@router.post("/fields-of-study", status_code=status.HTTP_201_CREATED)
+def create_field_of_study(data: FieldOfStudyCreate, conn: Connection = Depends(get_conn)):
+    try:
+        return conn.execute(
+            "INSERT INTO fields_of_study (name, short_name) VALUES (%s, %s)"
+            " RETURNING id, name, short_name",
+            (data.name, data.short_name),
+        ).fetchone()
+    except errors.UniqueViolation:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki kierunek albo skrót już istnieje")
