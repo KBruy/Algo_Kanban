@@ -199,3 +199,35 @@ def update_field_of_study(field_id: int, data: FieldOfStudyUpdate,
         raise HTTPException(status.HTTP_409_CONFLICT, "Taki kierunek albo skrót już istnieje")
     return conn.execute("SELECT id, name, short_name FROM fields_of_study WHERE id = %s",
                         (field_id,)).fetchone()
+
+
+@router.delete("/fields-of-study/{field_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_field_of_study(field_id: int, conn: Connection = Depends(get_conn)):
+    try:
+        deleted = conn.execute("DELETE FROM fields_of_study WHERE id = %s RETURNING id",
+                               (field_id,)).fetchone()
+    except errors.ForeignKeyViolation:  # RESTRICT: kierunek ma ktoś w profilu
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "Kierunek jest przypisany do członków, najpierw go u nich zmień")
+    if deleted is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Taki kierunek nie istnieje")
+
+
+class ColumnRename(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+
+
+@router.patch("/columns/{column_id}")
+def rename_column(column_id: int, data: ColumnRename, conn: Connection = Depends(get_conn)):
+    """Zmiana nazwy kolumny; historia kart zostaje ze starą nazwą (logi trzymają nazwy)."""
+    try:
+        column = conn.execute(
+            "UPDATE board_columns SET name = %s WHERE id = %s"
+            " RETURNING id, category_id, name, position, is_done",
+            (data.name, column_id),
+        ).fetchone()
+    except errors.UniqueViolation:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taka kolumna już jest w tej kategorii")
+    if column is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Taka kolumna nie istnieje")
+    return column
