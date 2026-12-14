@@ -34,3 +34,15 @@ def upload_attachment(card_id: int, file: UploadFile = File(...),
     except Exception:
         delete_file(name)  # zapis w bazie się nie udał, więc plik nie może zostać na dysku
         raise
+
+
+@router.get("/cards/{card_id}/attachments", dependencies=[Depends(get_current_user)])
+def list_attachments(card_id: int, conn: Connection = Depends(get_conn)):
+    """Zdjęcia karty od najstarszego; plik jest pod /uploads/<file_path>."""
+    if conn.execute("SELECT 1 FROM cards WHERE id = %s", (card_id,)).fetchone() is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Karta nie istnieje")
+    return conn.execute(
+        "SELECT id, file_path, original_name, size_bytes, uploaded_by_id, created_at"
+        " FROM attachments WHERE card_id = %s ORDER BY created_at, id",
+        (card_id,),
+    ).fetchall()
