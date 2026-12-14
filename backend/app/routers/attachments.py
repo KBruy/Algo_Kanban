@@ -1,0 +1,36 @@
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from psycopg import Connection
+
+from app.db import get_conn
+from app.deps import get_current_user
+from app.images import delete_file, save_image
+from app.routers.cards import lock_card
+
+router = APIRouter(tags=["attachments"])
+
+MAX_PER_CARD = 10
+
+
+@router.post("/cards/{card_id}/attachments", status_code=status.HTTP_201_CREATED)
+def upload_attachment(card_id: int, file: UploadFile = File(...),
+                      conn: Connection = Depends(get_conn),
+                      user: dict = Depends(get_current_user)):
+    """Zdjęcie w karcie: JPG/PNG/WebP do 4 MB, max 10 na kartę, zapis jako WebP do 1920 px."""
+    lock_card(conn, card_id)  # blokada: dwa równoległe uploady nie przekroczą limitu
+    count = conn.execute("SELECT count(*) AS n FROM attachments WHERE card_id = %s",
+                         (card_id,)).fetchone()["n"]
+    if count >= MAX_PER_CARD:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Karta ma już 10 zdjęć")
+    name, size = save_image(file, max_side=1920)
+    try:
+        return conn.execute(
+            "INSERT INTO attachments"
+            " (card_id, file_path, original_name, size_bytes, uploaded_by_id)"
+            " VALUES (%s, %s, %s, %s, %s)"
+            " RETURNING id, card_id, file_path, original_name, size_bytes, uploaded_by_id,"
+            "           created_at",
+            (card_id, name, (file.filename or "obrazek")[:255], size, user["id"]),
+        ).fetchone()
+    except Exception:
+        delete_file(name)  # zapis w bazie się nie udał, więc plik nie może zostać na dysku
+        raise
