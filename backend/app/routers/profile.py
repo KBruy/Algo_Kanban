@@ -1,11 +1,12 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from psycopg import Connection
 from pydantic import BaseModel, Field
 
 from app.db import get_conn
 from app.deps import get_current_user
+from app.images import delete_file, save_image
 
 router = APIRouter(tags=["profile"])
 
@@ -47,6 +48,20 @@ def update_my_profile(data: ProfileUpdate, conn: Connection = Depends(get_conn),
         # nazwa kolumny pochodzi z modelu (stała lista), wartość idzie jako parametr
         conn.execute(f"UPDATE user_profiles SET {field} = %s WHERE user_id = %s",
                      (value, user["id"]))
+    return conn.execute(PROFILE_SELECT, (user["id"],)).fetchone()
+
+
+@router.post("/me/avatar")
+def upload_my_avatar(file: UploadFile = File(...), conn: Connection = Depends(get_conn),
+                     user: dict = Depends(get_current_user)):
+    """Avatar: JPG/PNG/WebP do 4 MB, zapisany jako WebP 512 px; stary plik jest usuwany."""
+    name, _ = save_image(file, max_side=512)
+    old = conn.execute(
+        "SELECT avatar_path FROM user_profiles WHERE user_id = %s FOR UPDATE", (user["id"],)
+    ).fetchone()["avatar_path"]
+    conn.execute("UPDATE user_profiles SET avatar_path = %s WHERE user_id = %s",
+                 (name, user["id"]))
+    delete_file(old)
     return conn.execute(PROFILE_SELECT, (user["id"],)).fetchone()
 
 
