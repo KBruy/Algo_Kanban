@@ -36,6 +36,15 @@ CREATE INDEX card_events_card_time_idx ON card_events (card_id, created_at);
 -- wpisów logu nie da się edytować
 CREATE FUNCTION forbid_update() RETURNS trigger AS $$
 BEGIN
+    -- jedyny wyjątek: usunięcie tagu albo kolumny zeruje odwołanie (ON DELETE SET NULL);
+    -- nazwa zostaje w old_value/new_value, więc treść historii się nie zmienia
+    IF (to_jsonb(NEW) - 'tag_id' - 'from_column_id' - 'to_column_id')
+           = (to_jsonb(OLD) - 'tag_id' - 'from_column_id' - 'to_column_id')
+       AND (NEW.tag_id IS NULL OR NEW.tag_id = OLD.tag_id)
+       AND (NEW.from_column_id IS NULL OR NEW.from_column_id = OLD.from_column_id)
+       AND (NEW.to_column_id IS NULL OR NEW.to_column_id = OLD.to_column_id) THEN
+        RETURN NEW;
+    END IF;
     RAISE EXCEPTION 'Wpisów w % nie można edytować', TG_TABLE_NAME;
 END;
 $$ LANGUAGE plpgsql;

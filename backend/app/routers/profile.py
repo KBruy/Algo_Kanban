@@ -50,6 +50,14 @@ def update_my_profile(data: ProfileUpdate, conn: Connection = Depends(get_conn),
     return conn.execute(PROFILE_SELECT, (user["id"],)).fetchone()
 
 
+@router.get("/fields-of-study", dependencies=[Depends(get_current_user)])
+def list_fields_of_study(conn: Connection = Depends(get_conn)):
+    """Słownik kierunków do wyboru w profilu i do filtra listy członków."""
+    return conn.execute(
+        "SELECT id, name, short_name FROM fields_of_study ORDER BY short_name"
+    ).fetchall()
+
+
 class SectionsUpdate(BaseModel):
     tag_ids: list[int] = Field(max_length=50)
 
