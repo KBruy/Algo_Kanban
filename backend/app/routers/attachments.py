@@ -46,3 +46,20 @@ def list_attachments(card_id: int, conn: Connection = Depends(get_conn)):
         " FROM attachments WHERE card_id = %s ORDER BY created_at, id",
         (card_id,),
     ).fetchall()
+
+
+@router.delete("/attachments/{attachment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_attachment(attachment_id: int, conn: Connection = Depends(get_conn),
+                      user: dict = Depends(get_current_user)):
+    """Usuwa zdjęcie z karty i z dysku; może ten, kto je dodał, albo admin."""
+    attachment = conn.execute(
+        "SELECT file_path, uploaded_by_id FROM attachments WHERE id = %s FOR UPDATE",
+        (attachment_id,),
+    ).fetchone()
+    if attachment is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Takie zdjęcie nie istnieje")
+    if user["role"] != "admin" and user["id"] != attachment["uploaded_by_id"]:
+        raise HTTPException(status.HTTP_403_FORBIDDEN,
+                            "Zdjęcie usuwa osoba, która je dodała, albo admin")
+    conn.execute("DELETE FROM attachments WHERE id = %s", (attachment_id,))
+    delete_file(attachment["file_path"])
