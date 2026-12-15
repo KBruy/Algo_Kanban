@@ -48,7 +48,24 @@ Dokumentacja API: http://localhost:8000/docs
 | Z2 | Ranking członków w okresie | `GET /stats/ranking` |
 | Z3 | Członkowie z wybranymi sekcjami | `GET /members?sections=...` |
 
-Pozostałe: `POST /auth/login`, `GET /auth/me`, kategorie i kolumny (`/categories`), tablica panelu (`GET /panels/{id}/board`), karta (`GET /cards/{id}`).
+## Pozostałe endpointy
+
+Pełna lista z opisami i schematami jest w Swaggerze. Kod: `backend/app/routers`, karty w `cards/`, panel admina w `admin/` (jeden plik na funkcję).
+
+| Obszar | Endpointy |
+|---|---|
+| Konto | `POST /auth/login`, `GET /auth/me`, `POST /auth/change-password`, `POST /auth/forgot-password`, `POST /auth/reset-password` |
+| Profil | `PATCH /me/profile`, `POST /me/avatar`, `PUT /me/sections`, `GET /users/{id}/profile`, `GET /fields-of-study` |
+| Kategorie i panele | `GET/POST /categories`, `GET/POST /categories/{id}/columns`, `GET /categories/{id}/tags`, `GET /categories/{id}/panels`, `POST /panels` |
+| Tablica | `GET /categories/{id}/board` (ekran główny z filtrami), `GET /panels/{id}/board`, `GET /archive` |
+| Karta | `GET/PATCH/DELETE /cards/{id}`, `POST /cards/{id}/panel`, `DELETE /cards/{id}/assignees/{user_id}`, `POST /cards/{id}/tags`, `DELETE /cards/{id}/tags/{tag_id}`, `GET /cards/{id}/history` |
+| Komentarze | `POST /cards/{id}/comments`, `PATCH/DELETE /comments/{id}` |
+| Zdjęcia | `GET/POST /cards/{id}/attachments`, `DELETE /attachments/{id}` |
+| Admin (`/admin`) | konta (`/users`, reset hasła), tagi, kierunki (`/fields-of-study`), kolumny (nazwa, kolejność, usuwanie), panele (edycja, przywracanie), kategorie (archiwizacja, usuwanie) |
+
+## Pliki
+
+Avatary i zdjęcia z kart serwer zapisuje jako WebP w folderze `uploads/` (poza gitem; inną ścieżkę ustawia `UPLOAD_DIR` w `.env`). Plik jest dostępny pod `/uploads/<nazwa>`, a nazwy są losowe (UUID).
 
 ## Walidacje i błędy
 
