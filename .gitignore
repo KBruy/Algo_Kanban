@@ -1,6 +1,9 @@
 # Sekrety
 .env
 
+# Pliki wgrane przez użytkowników (avatary, zdjęcia w kartach)
+uploads/
+
 # Python
 __pycache__/
 *.pyc
