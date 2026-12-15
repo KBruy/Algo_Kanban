@@ -4,7 +4,7 @@ from psycopg import Connection
 from app.db import get_conn
 from app.deps import get_current_user
 from app.images import delete_file, save_image
-from app.routers.cards import lock_card
+from app.routers.cards.core import lock_card
 
 router = APIRouter(tags=["attachments"])
 
