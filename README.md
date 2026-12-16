@@ -7,7 +7,9 @@ Stos: PostgreSQL 16 (Docker), FastAPI z ręcznie pisanym SQL (psycopg 3), późn
 
 ## Uruchomienie
 
-Wymagania: Docker, Python 3.12+.
+Wymagania: Docker Desktop, Python 3.12+ (na Windowsie instalator z python.org z zaznaczonym „Add python.exe to PATH”).
+
+### macOS / Linux
 
 ```bash
 cp .env.example .env                 # ustaw JWT_SECRET
@@ -21,6 +23,27 @@ python3 -m venv .venv
 
 Reset bazy (schemat i dane testowe od nowa): `docker compose down -v && docker compose up -d --wait`.
 
+### Windows (PowerShell)
+
+```powershell
+Copy-Item .env.example .env          # ustaw JWT_SECRET
+docker compose up -d --wait          # baza + skrypty z db/init (tylko przy pustym wolumenie)
+
+cd backend
+py -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\uvicorn app.main:app --reload
+```
+
+Reset bazy: `docker compose down -v`, a potem `docker compose up -d --wait` (dwie osobne komendy, bo starszy PowerShell nie obsługuje `&&`).
+
+### Wspólne uwagi
+
+- `JWT_SECRET` można wygenerować komendą `python3 -c "import secrets; print(secrets.token_hex(32))"` (na Windowsie `py` zamiast `python3`).
+- Jeśli port 5432 zajmuje lokalnie zainstalowany PostgreSQL, zmień `POSTGRES_PORT` i port w `DATABASE_URL` w `.env`.
+- Po zmianie `requirements.txt` (np. po pullu) trzeba ponownie zainstalować paczki.
+- Reset bazy rób przy zatrzymanym backendzie: otwarte połączenia z puli po resecie są nieważne.
+
 ## Swagger
 
 Dokumentacja API: http://localhost:8000/docs
@@ -32,6 +55,33 @@ Dokumentacja API: http://localhost:8000/docs
 ## Baza danych
 
 `db/init` uruchamia się alfabetycznie: typy i tabele (01–15), widoki (16–20), procedury (21–26), dane testowe (27).
+
+## Architektura
+
+```
+backend/app/
+  main.py       aplikacja: routery, pliki /uploads, obsługa błędów
+  config.py     ustawienia z .env
+  db.py         pula połączeń i get_conn
+  security.py   hasła (bcrypt) i tokeny JWT
+  deps.py       get_current_user, require_admin
+  errors.py     błędy z bazy -> odpowiedzi HTTP
+  images.py     zapis zdjęć jako WebP
+  mailer.py     maile (SMTP albo konsola)
+  routers/      endpointy; cards/ i admin/ mają jeden plik na funkcję
+                (cards/core.py: wspólny odczyt i blokada karty)
+db/init/        tabele, widoki, procedury, dane testowe
+```
+
+Droga jednego zapytania, np. `POST /cards/{id}/move`:
+
+1. Pydantic sprawdza dane wejściowe (model `CardMove`); błąd daje 422 i zapytanie nie dociera do bazy.
+2. `get_current_user` odczytuje token JWT i sprawdza, czy konto jest aktywne (inaczej 401); endpointy admina mają dodatkowo `require_admin` (403).
+3. `get_conn` bierze połączenie z puli i otwiera transakcję, wspólną dla całego zapytania: koniec bez błędu to COMMIT, wyjątek to ROLLBACK.
+4. Endpoint wywołuje procedurę (`CALL move_card(...)`), która sprawdza reguły, blokuje wiersze (`FOR UPDATE`), przesuwa kartę i zapisuje wpis w `card_events`.
+5. Jeśli baza zgłosi błąd, `errors.py` zamienia go na odpowiedź (patrz „Walidacje i błędy”).
+
+Kształt danych (długości, formaty, dozwolone wartości) sprawdza pydantic. Reguły biznesowe są głównie w procedurach PL/pgSQL i ograniczeniach tabel (CHECK, UNIQUE, klucze obce), więc baza pilnuje ich niezależnie od backendu.
 
 ## Transakcje i zapytania
 
