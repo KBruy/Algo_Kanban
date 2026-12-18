@@ -3,11 +3,11 @@
 Platforma KN Algo (PWr) do śledzenia zadań projektowych i organizacyjnych koła.
 Projekt z kursu „Projekt: Bazy Danych”, Krystian Bury i Monika Świgost.
 
-Stos: PostgreSQL 16 (Docker), FastAPI z ręcznie pisanym SQL (psycopg 3), później React.
+Stos: PostgreSQL 16 (Docker), FastAPI z ręcznie pisanym SQL (psycopg 3), React 18 + Vite + Tailwind CSS.
 
 ## Uruchomienie
 
-Wymagania: Docker Desktop, Python 3.12+ (na Windowsie instalator z python.org z zaznaczonym „Add python.exe to PATH”).
+Wymagania: Docker Desktop, Python 3.12+ (na Windowsie instalator z python.org z zaznaczonym „Add python.exe to PATH”), Node.js 24 LTS lub nowszy.
 
 ### macOS / Linux
 
@@ -37,11 +37,24 @@ py -m venv .venv
 
 Reset bazy: `docker compose down -v`, a potem `docker compose up -d --wait` (dwie osobne komendy, bo starszy PowerShell nie obsługuje `&&`).
 
+### Frontend (macOS, Linux i Windows)
+
+W drugim terminalu, przy działającym backendzie:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Aplikacja: http://localhost:5173. Przed commitem: `npm run lint` i `npm run format`.
+
 ### Wspólne uwagi
 
 - `JWT_SECRET` można wygenerować komendą `python3 -c "import secrets; print(secrets.token_hex(32))"` (na Windowsie `py` zamiast `python3`).
 - Jeśli port 5432 zajmuje lokalnie zainstalowany PostgreSQL, zmień `POSTGRES_PORT` i port w `DATABASE_URL` w `.env`.
-- Po zmianie `requirements.txt` (np. po pullu) trzeba ponownie zainstalować paczki.
+- Jeśli backend działa na innym porcie niż 8000, ustaw `BACKEND_URL` w `.env` i uruchom frontend ponownie.
+- Po zmianie `requirements.txt` albo `package.json` (np. po pullu) trzeba ponownie zainstalować paczki.
 - Reset bazy rób przy zatrzymanym backendzie: otwarte połączenia z puli po resecie są nieważne.
 
 ## Swagger
@@ -71,7 +84,13 @@ backend/app/
   routers/      endpointy; cards/ i admin/ mają jeden plik na funkcję
                 (cards/core.py: wspólny odczyt i blokada karty)
 db/init/        tabele, widoki, procedury, dane testowe
+frontend/
+  vite.config.js  serwer deweloperski i proxy do backendu
+  src/App.jsx     główny komponent
+  src/api/        zapytania do backendu (client.js: token i błędy)
 ```
+
+Frontend woła backend pod `/api/...` (np. `/api/cards/1`), a proxy Vite usuwa prefiks i przekazuje zapytanie dalej.
 
 Droga jednego zapytania, np. `POST /cards/{id}/move`:
 
