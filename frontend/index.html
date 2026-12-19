@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Algo Kanban</title>
+    <script>
+      // Przed pierwszym rysowaniem, żeby ciemny motyw nie mignął na jasno
+      const theme = localStorage.getItem('algo_kanban_theme');
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle(
+        'dark',
+        theme ? theme === 'dark' : systemDark,
+      );
+    </script>
   </head>
   <body>
     <div id="root"></div>

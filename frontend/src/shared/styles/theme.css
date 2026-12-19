@@ -1,5 +1,6 @@
 /* Kolory ze strony KN Algo. Ciemny motyw włącza klasa .dark */
-:root {
+:root,
+.light {
   color-scheme: light;
   --background: #f8e9e5;
   --foreground: #000424;
