@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './shared/styles/font.css';
 
 /* mock kolory, do zmiany */
 @theme {
