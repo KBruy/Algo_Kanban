@@ -1,0 +1,9 @@
+/* Ukośne kreski jak na makietach, w kolorze ramki */
+@utility bg-hatched {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--border) 45%, transparent) 6px 7px
+  );
+}
