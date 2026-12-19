@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-import { ChevronIcon } from '@/shared/icons/ChevronIcon';
+import { Collapse } from '@/shared/animations/Collapse';
+import { ExpandArrow } from '@/shared/animations/ExpandArrow';
 import { Box } from '@/shared/ui/Box';
-import { Collapse } from '@/shared/ui/Collapse';
 import { Heading } from '@/shared/ui/Heading';
 
 // actions to miejsce po prawej stronie paska, np. na przyciski
@@ -19,9 +19,7 @@ export function Panel({ title, actions, defaultOpen = true, children }) {
             onClick={() => setOpen(!open)}
             className="flex cursor-pointer items-center gap-2 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <ChevronIcon
-              className={`size-5 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
-            />
+            <ExpandArrow open={open} />
             {title}
           </button>
         </Heading>
