@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
     server: {
       port: 5173,
       strictPort: true, // link w mailu z resetem hasła (FRONTEND_URL) prowadzi na ten port
