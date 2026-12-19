@@ -1,9 +1,10 @@
 import { SectionList } from '@/features/dev-ui/SectionList';
+import { Heading } from '@/shared/ui/Heading';
 
 export function DevUiPage() {
   return (
     <main className="min-h-screen p-8">
-      <h1 className="text-3xl font-bold">DevUI</h1>
+      <Heading level={1}>DevUI</Heading>
       <SectionList />
     </main>
   );
