@@ -1,17 +1,17 @@
-/* Kolory ze strony KN Algo. Ciemny motyw włącza klasa .dark */
+/* Granat ze strony KN Algo i chłodna biel. Ciemny motyw włącza klasa .dark */
 :root,
 .light {
   color-scheme: light;
-  --background: #f8e9e5;
+  --background: #f3f4fa;
   --foreground: #000424;
   --surface: #ffffff;
-  --muted: #5f5a70;
-  --border: #8f8791;
+  --muted: #5a5d78;
+  --border: #4a4f9c;
   --primary: #000424;
-  --primary-foreground: #f8e9e5;
+  --primary-foreground: #f3f4fa;
   --accent: #0a0a60;
   --danger: #8a1c3c;
-  --danger-foreground: #f8e9e5;
+  --danger-foreground: #f3f4fa;
   --error: #8a1c3c;
   --success: #1c7540;
 }
@@ -19,21 +19,22 @@
 .dark {
   color-scheme: dark;
   --background: #000424;
-  --foreground: #f8e9e5;
+  --foreground: #f3f4fa;
   --surface: #0b0c2a;
-  --muted: #b0a7b5;
-  --border: #6a6880;
-  --primary: #f8e9e5;
+  --muted: #a9acc4;
+  --border: #6a70b8;
+  --primary: #f3f4fa;
   --primary-foreground: #000424;
   --accent: #a9adf5;
   --danger: #a3325a;
-  --danger-foreground: #f8e9e5;
+  --danger-foreground: #f3f4fa;
   --error: #ee9ab0;
   --success: #6fd196;
 }
 
 /* Klasy Tailwinda, np. bg-background, text-muted, border-border */
 @theme inline {
+  --default-border-width: 2px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);

@@ -10,7 +10,7 @@ export function Switch({ label, checked, onChange, children }) {
       aria-label={label}
       title={label}
       onClick={() => onChange(!checked)}
-      className="group inline-flex h-8 w-14 cursor-pointer items-center rounded-full border border-border bg-surface px-[3px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-checked:border-accent aria-checked:bg-accent"
+      className="group inline-flex h-8 w-14 cursor-pointer items-center rounded-full border border-border bg-surface px-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-checked:border-accent aria-checked:bg-accent"
     >
       <SquashKnob>{children}</SquashKnob>
     </button>
