@@ -11,6 +11,10 @@ const TONES = {
   error: 'text-error',
 };
 
-export function Text({ size = 'base', tone = 'default', children }) {
-  return <p className={`${SIZES[size]} ${TONES[tone]}`}>{children}</p>;
+export function Text({ size = 'base', tone = 'default', children, ...props }) {
+  return (
+    <p className={`${SIZES[size]} ${TONES[tone]}`} {...props}>
+      {children}
+    </p>
+  );
 }
