@@ -1,7 +1,7 @@
 const VARIANTS = {
   primary:
     'border-transparent bg-primary text-primary-foreground enabled:hover:opacity-85',
-  outline: 'border-border bg-surface enabled:hover:border-foreground',
+  outline: 'border-border bg-surface enabled:hover:bg-hover',
   link: 'border-transparent text-accent enabled:hover:underline',
   danger:
     'border-transparent bg-danger text-danger-foreground enabled:hover:opacity-85',
