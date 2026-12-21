@@ -1,0 +1,32 @@
+import { Button } from '@/shared/ui/Button';
+
+export const title = 'Przyciski';
+
+export function Preview() {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-4">
+        <Button>Zapisz</Button>
+        <Button variant="outline">Anuluj</Button>
+        <Button variant="link">Zobacz więcej</Button>
+        <Button variant="danger">Usuń</Button>
+        <Button disabled>Nieaktywny</Button>
+      </div>
+      <div className="flex items-center gap-4">
+        <Button size="small">Zapisz</Button>
+        <Button size="small" variant="outline">
+          Anuluj
+        </Button>
+        <Button size="small" variant="link">
+          Zobacz więcej
+        </Button>
+        <Button size="small" variant="danger">
+          Usuń
+        </Button>
+        <Button size="small" disabled>
+          Nieaktywny
+        </Button>
+      </div>
+    </div>
+  );
+}

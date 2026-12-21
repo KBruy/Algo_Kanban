@@ -1,10 +1,4 @@
 @import 'tailwindcss';
-
-/* mock kolory, do zmiany */
-@theme {
-  --color-ink: #1e1e1e;
-  --color-muted: #868e96;
-  --color-panel: #e9ecef;
-  --color-active: #b2f2bb;
-  --color-closed: #ffc9c9;
-}
+@import './shared/styles/font.css';
+@import './shared/styles/theme.css';
+@import './shared/styles/hatched.css';
