@@ -37,6 +37,7 @@
 /* Klasy Tailwinda, np. bg-background, text-muted, border-border */
 @theme inline {
   --default-border-width: 2px;
+  --color-navbar: #15186b;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
