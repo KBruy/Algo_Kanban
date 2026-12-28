@@ -20,15 +20,25 @@ export function Preview() {
     setCategories([...categories, { id, name: `Nowa kategoria ${id}` }]);
   }
 
-  // flex rozciąga pasek na całą wysokość, jak na stronie tablicy
+  // admin dostaje onAdd, członek nie, więc nie widzi przycisku
   return (
-    <div className="flex h-96 overflow-hidden rounded-lg border border-border">
-      <CategorySidebar
-        categories={categories}
-        activeId={activeId}
-        onSelect={setActiveId}
-        onAdd={addCategory}
-      />
+    <div className="flex flex-wrap gap-6">
+      {[
+        ['Admin', addCategory],
+        ['Członek', undefined],
+      ].map(([label, onAdd]) => (
+        <div key={label} className="space-y-2">
+          <p className="text-sm text-muted">{label}</p>
+          <div className="flex h-96 overflow-hidden rounded-lg border border-border">
+            <CategorySidebar
+              categories={categories}
+              activeId={activeId}
+              onSelect={setActiveId}
+              onAdd={onAdd}
+            />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
