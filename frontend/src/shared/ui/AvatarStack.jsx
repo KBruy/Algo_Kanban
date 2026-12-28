@@ -1,21 +1,30 @@
 import { Avatar } from '@/shared/ui/Avatar';
+import { EmptyAvatar } from '@/shared/ui/EmptyAvatar';
 
-// Pierwsza osoba z avatarem, reszta jako +N z listą nazwisk po najechaniu
+const MAX_SHOWN = 2;
+
+// Do dwóch avatarów, reszta jako +N z nazwiskami po najechaniu
 export function AvatarStack({ people }) {
-  const [first, ...rest] = people;
+  if (people.length === 0) return <EmptyAvatar label="Nieprzypisano" />;
+
+  const shown = people.slice(0, MAX_SHOWN);
+  const rest = people.slice(MAX_SHOWN);
   const others = rest.map((p) => `${p.first_name} ${p.last_name}`).join(', ');
 
   return (
-    <span className="flex items-center">
-      <Avatar
-        firstName={first.first_name}
-        lastName={first.last_name}
-        size="sm"
-      />
+    <span className="flex items-center gap-1">
+      {shown.map((p) => (
+        <Avatar
+          key={p.id}
+          firstName={p.first_name}
+          lastName={p.last_name}
+          size="sm"
+        />
+      ))}
       {rest.length > 0 && (
         <span
           title={others}
-          className="ml-1 inline-flex size-7 items-center justify-center rounded-full bg-hover text-xs font-semibold text-muted"
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-hover text-xs font-semibold text-muted"
         >
           +{rest.length}
         </span>

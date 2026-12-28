@@ -6,6 +6,7 @@ export const title = 'Karty zadań';
 const KB = { id: 1, first_name: 'Krystian', last_name: 'Bury' };
 const MS = { id: 2, first_name: 'Monika', last_name: 'Świgost' };
 const AK = { id: 3, first_name: 'Anna', last_name: 'Kowalska' };
+const JN = { id: 4, first_name: 'Jan', last_name: 'Nowak' };
 
 const CARDS = [
   {
@@ -19,16 +20,18 @@ const CARDS = [
     id: 11,
     title: 'Dokumentacja README',
     priority: 'NTH',
-    days_in_status: 6,
+    days_in_status: 0,
     deadline: '2026-10-30',
-    assignees: [AK],
+    assignees: [AK, MS],
   },
   {
     id: 9,
-    title: 'Silnik obliczeniowy z bardzo długim tytułem zadania',
+    title:
+      'Silnik obliczeniowy z bardzo długim tytułem zadania, który nie mieści się w dwóch liniach karty',
     priority: 'P0',
     days_in_status: 1,
-    assignees: [KB, MS, AK],
+    deadline: '2026-11-02',
+    assignees: [KB, MS, AK, JN],
   },
 ];
 
