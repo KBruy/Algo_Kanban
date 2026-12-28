@@ -28,9 +28,7 @@ export function Panel({ title, actions, defaultOpen = true, children }) {
         )}
       </div>
       <Collapse open={open}>
-        <div className="mt-3 overflow-x-auto border-t border-border pt-3 pb-2">
-          {children}
-        </div>
+        <div className="mt-3 overflow-x-auto pb-2">{children}</div>
       </Collapse>
     </Box>
   );

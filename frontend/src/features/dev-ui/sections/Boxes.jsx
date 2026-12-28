@@ -18,23 +18,23 @@ export function Preview() {
         </Box>
       </div>
 
-      <Box className="w-72 space-y-3">
+      <Box layer="subtle" className="w-72 space-y-3">
         <Text tone="muted">Kolumna: w-72</Text>
-        <Box size="small">
+        <Box size="small" layer="raised">
           <Text>Testy API</Text>
         </Box>
-        <Box size="small">
+        <Box size="small" layer="raised">
           <Text>Dłuższy tytuł zadania, który zawija się do kilku linii</Text>
         </Box>
-        <Box size="small">
+        <Box size="small" layer="raised">
           <Text>
             https://github.com/KN-Algo/bardzo-dluga-nazwa-repozytorium
           </Text>
         </Box>
-        <Box size="small">
+        <Box size="small" layer="raised">
           <Text>Nowa karta</Text>
         </Box>
-        <Box size="small">
+        <Box size="small" layer="raised">
           <Text>Nowa karta</Text>
         </Box>
       </Box>

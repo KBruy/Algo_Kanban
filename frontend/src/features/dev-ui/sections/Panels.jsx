@@ -20,7 +20,7 @@ export function Preview() {
       >
         <div className="flex gap-4">
           {COLUMNS.map((column) => (
-            <Box key={column} className="w-72 shrink-0">
+            <Box key={column} layer="subtle" className="w-72 shrink-0">
               <Text>{column}</Text>
             </Box>
           ))}
