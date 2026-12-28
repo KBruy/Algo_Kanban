@@ -1,0 +1,48 @@
+/* Własny pasek przewijania w obu kierunkach, kolory z motywu */
+@layer base {
+  :root {
+    --scrollbar-thumb: color-mix(in srgb, var(--color-muted) 45%, transparent);
+    --scrollbar-thumb-hover: var(--color-muted);
+  }
+
+  /* Chrome, Edge, Safari: cienki zaokrąglony uchwyt bez tła i strzałek */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background: var(--scrollbar-thumb) padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  /* Główny pasek strony chowa się, gdy nikt nie przewija (scrollbarFade.js).
+     Standardowe scrollbar-color, bo Chrome nie odświeża ::-webkit-scrollbar po zmianie klasy */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb-hover) transparent;
+    transition: scrollbar-color 0.3s;
+  }
+
+  html:not(.is-scrolling) {
+    scrollbar-color: transparent transparent;
+  }
+
+  /* Firefox nie zna ::-webkit-scrollbar; Chrome ignorowałby go przy scrollbar-color */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+  }
+}
