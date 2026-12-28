@@ -10,7 +10,7 @@ const SIZES = {
 export function Avatar({ firstName, lastName, src, size = 'md' }) {
   const [failedSrc, setFailedSrc] = useState(null);
   const name = `${firstName} ${lastName}`;
-  const look = `shrink-0 rounded-full border border-border bg-surface ${SIZES[size]}`;
+  const look = `shrink-0 rounded-full bg-avatar text-white ${SIZES[size]}`;
 
   if (src && src !== failedSrc) {
     return (
