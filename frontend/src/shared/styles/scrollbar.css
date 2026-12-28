@@ -38,6 +38,20 @@
     scrollbar-color: transparent transparent;
   }
 
+  /* Ukryty systemowy pasek tam, gdzie rysujemy własny (HorizontalScroll) */
+  .scrollbar-hidden {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* scrollbar-color dziedziczy się w dół; auto przywraca resztę stron do ::-webkit-scrollbar */
+  body {
+    scrollbar-color: auto;
+  }
+
   /* Firefox nie zna ::-webkit-scrollbar; Chrome ignorowałby go przy scrollbar-color */
   @supports not selector(::-webkit-scrollbar) {
     * {

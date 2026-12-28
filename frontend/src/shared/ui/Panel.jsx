@@ -4,6 +4,7 @@ import { Collapse } from '@/shared/animations/Collapse';
 import { ExpandArrow } from '@/shared/animations/ExpandArrow';
 import { Box } from '@/shared/ui/Box';
 import { Heading } from '@/shared/ui/Heading';
+import { HorizontalScroll } from '@/shared/ui/HorizontalScroll';
 
 // actions to miejsce po prawej stronie paska, np. na przyciski
 export function Panel({ title, actions, defaultOpen = true, children }) {
@@ -28,7 +29,9 @@ export function Panel({ title, actions, defaultOpen = true, children }) {
         )}
       </div>
       <Collapse open={open}>
-        <div className="mt-3 overflow-x-auto pb-2">{children}</div>
+        <div className="mt-3">
+          <HorizontalScroll>{children}</HorizontalScroll>
+        </div>
       </Collapse>
     </Box>
   );
