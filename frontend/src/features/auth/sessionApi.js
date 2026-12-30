@@ -31,3 +31,11 @@ export async function loadSession() {
     return { status: 'guest', user: null };
   }
 }
+
+// Backend wymaga obecnego hasła także przy pierwszej zmianie (po haśle od admina)
+export function changePassword(oldPassword, newPassword) {
+  return request('/auth/change-password', {
+    method: 'POST',
+    body: { old_password: oldPassword, new_password: newPassword },
+  });
+}
