@@ -1,0 +1,33 @@
+import { useId } from 'react';
+
+import { PopDialog } from '@/shared/animations/PopDialog';
+import { useDialog } from '@/shared/lib/useDialog';
+import { ModalHeader } from '@/shared/ui/ModalHeader';
+
+const SIZES = {
+  small: 'max-w-md',
+  large: 'max-w-3xl',
+};
+
+// Okno na środku strony. Jest otwarte, dopóki rodzic je wyświetla:
+// {open && <Modal title="…" onClose={() => setOpen(false)}>…</Modal>}
+// children może być funkcją, która dostaje close, np. dla przycisku „Anuluj”
+export function Modal({ title, size = 'large', onClose, children }) {
+  const titleId = useId();
+  const { close, dialogProps } = useDialog(onClose);
+
+  return (
+    <PopDialog
+      aria-labelledby={titleId}
+      className={`m-auto w-[calc(100%-2rem)] rounded-xl border border-border bg-surface text-foreground shadow-xl ${SIZES[size]}`}
+      {...dialogProps}
+    >
+      <div className="flex max-h-[85dvh] flex-col">
+        <ModalHeader id={titleId} title={title} onClose={close} />
+        <div className="overflow-y-auto p-5">
+          {typeof children === 'function' ? children(close) : children}
+        </div>
+      </div>
+    </PopDialog>
+  );
+}

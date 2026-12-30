@@ -38,6 +38,13 @@
     scrollbar-color: transparent transparent;
   }
 
+  /* Pod otwartym oknem strona się nie przewija; gutter trzyma miejsce po pasku,
+     żeby treść nie skoczyła w bok */
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   /* Ukryty systemowy pasek tam, gdzie rysujemy własny (HorizontalScroll) */
   .scrollbar-hidden {
     scrollbar-width: none;
