@@ -1,5 +1,8 @@
-import { BoardColumn } from '@/features/board/BoardColumn';
+import { useState } from 'react';
+
 import { BoardPanel } from '@/features/board/BoardPanel';
+import { placeCard } from '@/features/board/cardOrder';
+import { PanelColumns } from '@/features/board/PanelColumns';
 import { Text } from '@/shared/ui/Text';
 
 export const title = 'Panel projektu';
@@ -73,20 +76,33 @@ const COLUMNS = [
   },
 ];
 
+// numer kolumny i pozycja w każdej karcie, jak w danych z backendu
+const number = (columns) =>
+  columns.map((column) => ({
+    ...column,
+    cards: column.cards.map((card, index) => ({
+      ...card,
+      column_id: column.id,
+      position: index + 1,
+    })),
+  }));
+
 export function Preview() {
+  const [columns, setColumns] = useState(() => number(COLUMNS));
+
+  async function moveCard(cardId, columnId, position) {
+    setColumns(number(placeCard(columns, cardId, columnId, position - 1)));
+  }
+
   return (
     <div className="space-y-4">
       <BoardPanel panel={PANELS[0]} pm={KB} onAddTask={() => {}}>
-        <div className="flex gap-4">
-          {COLUMNS.map((column) => (
-            <BoardColumn
-              key={column.id}
-              column={column}
-              archivedCount={12}
-              onOpenArchive={() => {}}
-            />
-          ))}
-        </div>
+        <PanelColumns
+          columns={columns}
+          onMove={moveCard}
+          archivedCount={12}
+          onOpenArchive={() => {}}
+        />
       </BoardPanel>
       <BoardPanel panel={PANELS[1]} pm={null}>
         <Text>Panel bez repozytorium i bez PM</Text>

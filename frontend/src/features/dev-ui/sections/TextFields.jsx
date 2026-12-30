@@ -1,3 +1,4 @@
+import { SearchField } from '@/shared/ui/SearchField';
 import { TextField } from '@/shared/ui/TextField';
 
 export const title = 'Pola tekstowe';
@@ -13,6 +14,12 @@ export function Preview() {
         error="Wpisz poprawny adres e-mail"
       />
       <TextField label="Indeks" defaultValue="123456" disabled />
+      <SearchField
+        label="Szukaj"
+        placeholder="Szukaj w tytule"
+        value=""
+        onSearch={() => {}}
+      />
     </div>
   );
 }
