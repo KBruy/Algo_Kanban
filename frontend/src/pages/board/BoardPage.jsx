@@ -1,3 +1,4 @@
+import { CategoryBoard } from '@/features/board/CategoryBoard';
 import { CategorySidebar } from '@/features/board/CategorySidebar';
 import { useCategories } from '@/features/board/useCategories';
 import { AppLayout } from '@/features/layout/AppLayout';
@@ -21,7 +22,10 @@ export function BoardPage() {
       }
     >
       {active ? (
-        <Heading level={1}>{active.name}</Heading>
+        <div className="space-y-6">
+          <Heading level={1}>{active.name}</Heading>
+          <CategoryBoard categoryId={active.id} />
+        </div>
       ) : (
         <RequestMessage
           loading={loading}
