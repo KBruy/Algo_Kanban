@@ -19,9 +19,16 @@ export function useRequest(path) {
     };
   }, [path]);
 
+  // ponowne pobranie, np. po zapisie; gdy path zdążył się zmienić, wynik przepada
+  async function reload() {
+    const data = await request(path);
+    setResult((now) => (now.path === path ? { path, data, error: '' } : now));
+  }
+
   return {
     data: result.data,
     error: result.error,
     loading: result.path !== path,
+    reload,
   };
 }

@@ -9,7 +9,7 @@ import { RequestMessage } from '@/shared/ui/RequestMessage';
 export function CategoryBoard({ categoryId }) {
   const filters = useBoardFilters();
   const tags = useRequest(`/categories/${categoryId}/tags`);
-  const { panels, members, loading, error } = useBoard(
+  const { panels, members, moveCard, loading, error } = useBoard(
     categoryId,
     filters.query,
   );
@@ -18,7 +18,7 @@ export function CategoryBoard({ categoryId }) {
     <div className="space-y-4">
       <BoardFilters filters={filters} members={members} tags={tags.data} />
       {panels.length > 0 ? (
-        <PanelList panels={panels} />
+        <PanelList panels={panels} onMove={moveCard} />
       ) : (
         <RequestMessage
           loading={loading}
