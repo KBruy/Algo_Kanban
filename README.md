@@ -78,6 +78,7 @@ backend/app/
   db.py         pula połączeń i get_conn
   security.py   hasła (bcrypt) i tokeny JWT
   deps.py       get_current_user, require_admin
+  limiter.py    limity prób: logowanie, zmiana hasła, maile z resetem
   errors.py     błędy z bazy -> odpowiedzi HTTP
   images.py     zapis zdjęć jako WebP
   mailer.py     maile (SMTP albo konsola)
@@ -140,3 +141,4 @@ Avatary i zdjęcia z kart serwer zapisuje jako WebP w folderze `uploads/` (poza 
 
 - Dane wejściowe sprawdza pydantic (długości, e-mail, priorytet, link do GitHuba): błąd daje 422.
 - Reguły biznesowe sprawdzają procedury i ograniczenia w bazie; backend zamienia je na odpowiedzi: komunikat procedury daje 400, duplikat 409, brak uprawnień 403, brak obiektu 404.
+- Limity prób dają 429 z nagłówkiem `Retry-After`. Logowanie: 5 złych haseł na 15 minut na konto z jednego adresu (20 na konto łącznie, 30 z jednego adresu). Mail z resetem: 3 na godzinę na konto. Liczniki są w pamięci, więc backend działa w jednym procesie (bez `--workers`).

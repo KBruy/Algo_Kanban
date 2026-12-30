@@ -5,7 +5,7 @@ import { NavLinks } from '@/features/navbar/NavLinks';
 import { Avatar } from '@/shared/ui/Avatar';
 import { ThemeToggle } from '@/shared/ui/ThemeToggle';
 
-// user w takiej postaci, w jakiej zwraca go backend.
+// user w takiej postaci, w jakiej zwraca go backend; Wyloguj tylko z onLogout.
 // flex-1 po obu stronach trzyma linki na środku
 export function AppNavbar({ user, onLogout }) {
   return (
@@ -21,7 +21,7 @@ export function AppNavbar({ user, onLogout }) {
           lastName={user.last_name}
           src={user.avatar_path && `/uploads/${user.avatar_path}`}
         />
-        <LogoutButton onClick={onLogout} />
+        {onLogout && <LogoutButton onClick={onLogout} />}
       </div>
     </Navbar>
   );

@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # .env leży w katalogu głównym repo (obok docker-compose.yml)
@@ -9,7 +10,8 @@ DEFAULT_UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+    # hide_input_in_errors: błąd w .env nie wypisze sekretów do konsoli
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore", hide_input_in_errors=True)
 
     database_url: str
     jwt_secret: str
@@ -25,6 +27,16 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     mail_from: str = ""
     mail_console: bool = False  # tylko lokalnie: treść maili w konsoli zamiast wysyłki
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def own_jwt_secret(cls, v: str) -> str:
+        # Kto zna ten klucz, sam podpisze sobie token admina. Dawny przykład z .env.example
+        # jest w historii publicznego repo, więc backend z nim nie wystartuje.
+        if len(v) < 32 or v == "change-me-to-a-long-random-string":
+            raise ValueError("wygeneruj własny klucz (min. 32 znaki) i wpisz go do .env:"
+                             ' python3 -c "import secrets; print(secrets.token_hex(32))"')
+        return v
 
 
 settings = Settings()
