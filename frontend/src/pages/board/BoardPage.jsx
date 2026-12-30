@@ -24,7 +24,7 @@ export function BoardPage() {
       {active ? (
         <div className="space-y-6">
           <Heading level={1}>{active.name}</Heading>
-          <CategoryBoard categoryId={active.id} />
+          <CategoryBoard key={active.id} categoryId={active.id} />
         </div>
       ) : (
         <RequestMessage
