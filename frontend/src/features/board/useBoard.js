@@ -1,7 +1,8 @@
 import { request } from '@/shared/api/client';
 import { useRequest } from '@/shared/api/useRequest';
 
-// Panele kategorii gotowe do wyświetlenia. Backend daje osobno listę kolumn,
+// Panele kategorii gotowe do wyświetlenia; shown to te, które zostają po filtrach.
+// Backend daje osobno listę kolumn,
 // a w panelu karty pod id kolumny i samo pm_id, więc tu to łączymy.
 // Przy filtrowaniu (query) zostają tylko panele, w których coś znaleziono
 export function useBoard(categoryId, query) {
@@ -21,7 +22,7 @@ export function useBoard(categoryId, query) {
   const loading = board.loading || people.loading;
   const error = board.error || people.error;
   const rest = { members, moveCard, loading, error };
-  if (!board.data || !members) return { panels: [], ...rest };
+  if (!board.data || !members) return { panels: [], shown: [], ...rest };
 
   const panels = board.data.panels.map((panel) => ({
     ...panel,
@@ -34,5 +35,10 @@ export function useBoard(categoryId, query) {
   const found = panels.filter(({ columns }) =>
     columns.some(({ cards }) => cards.length > 0),
   );
-  return { panels: query ? found : panels, ...rest };
+  return {
+    panels,
+    shown: query ? found : panels,
+    columns: board.data.columns,
+    ...rest,
+  };
 }

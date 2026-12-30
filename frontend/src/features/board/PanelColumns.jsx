@@ -23,6 +23,12 @@ export function PanelColumns({ columns, onMove, ...columnProps }) {
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
+      // Enter jest zajęty, otwiera kartę
+      keyboardCodes: {
+        start: ['Space'],
+        cancel: ['Escape'],
+        end: ['Space', 'Enter'],
+      },
     }),
   );
 

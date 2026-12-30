@@ -2,7 +2,7 @@
 export const DRAG_ACCESSIBILITY = {
   screenReaderInstructions: {
     draggable:
-      'Spacja podnosi kartę, strzałki ją przesuwają, spacja upuszcza, Escape anuluje.',
+      'Enter otwiera kartę. Spacja ją podnosi, strzałki przesuwają, spacja upuszcza, Escape anuluje.',
   },
   announcements: {
     onDragStart: () => 'Podniesiono kartę',
