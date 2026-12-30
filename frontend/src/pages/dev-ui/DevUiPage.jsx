@@ -1,21 +1,15 @@
 import { DevCategorySidebar } from '@/features/dev-ui/DevCategorySidebar';
+import { DevNavbar } from '@/features/dev-ui/DevNavbar';
 import { AppFooter } from '@/features/footer/AppFooter';
 import { SectionList } from '@/features/dev-ui/SectionList';
-import { AppNavbar } from '@/features/navbar/AppNavbar';
 import { Heading } from '@/shared/ui/Heading';
-
-const SAMPLE_USER = {
-  first_name: 'Krystian',
-  last_name: 'Bury',
-  role: 'admin',
-};
 
 // Układ jak na tablicy: navbar przyklejony u góry, pasek kategorii na całą wysokość
 export function DevUiPage() {
   return (
     <>
       <div className="sticky top-0 z-20">
-        <AppNavbar user={SAMPLE_USER} />
+        <DevNavbar />
       </div>
       <div className="flex">
         <div className="sticky top-16 flex h-[calc(100svh-4rem)] self-start">
