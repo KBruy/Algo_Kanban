@@ -1,20 +1,41 @@
 import { useSearchParams } from 'react-router';
 
-// Filtry tablicy są w adresie obok kategorii (/?category=1&q=testy).
-// replace, żeby „wstecz” nie cofało po jednym słowie
+// nazwy jak w backendzie, więc adres można mu przekazać bez tłumaczenia
+const NAMES = ['q', 'assignee_ids', 'tag_ids', 'priorities'];
+
+// Filtry tablicy są w adresie obok kategorii (/?category=1&q=testy&tag_ids=2).
+// replace, żeby „wstecz” nie cofało po jednym filtrze
 export function useBoardFilters() {
   const [params, setParams] = useSearchParams();
 
-  function search(q) {
+  function change(name, values) {
     setParams(
       (next) => {
-        if (q) next.set('q', q);
-        else next.delete('q');
+        next.delete(name);
+        values.forEach((value) => next.append(name, value));
         return next;
       },
       { replace: true },
     );
   }
 
-  return { q: params.get('q') ?? '', search };
+  function clear() {
+    setParams(
+      (next) => {
+        NAMES.forEach((name) => next.delete(name));
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  const active = [...params].filter(([name]) => NAMES.includes(name));
+
+  return {
+    // pusty tekst, gdy nic nie jest ustawione
+    query: new URLSearchParams(active).toString(),
+    get: (name) => params.getAll(name),
+    change,
+    clear,
+  };
 }
