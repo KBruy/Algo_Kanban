@@ -14,6 +14,8 @@ export function useDialog(onClose, canClose = () => true) {
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
+      // nad tym oknem jest następne i to ono się zamyka
+      if (ref.current.querySelector('dialog[open]')) return;
       if (!canClose()) event.preventDefault();
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -24,7 +26,8 @@ export function useDialog(onClose, canClose = () => true) {
     if (canClose()) ref.current.close();
   }
 
-  async function handleClose({ currentTarget }) {
+  async function handleClose({ target, currentTarget }) {
+    if (target !== currentTarget) return; // React podaje też zamknięcie okna w środku
     const animations = currentTarget.getAnimations();
     await Promise.allSettled(animations.map(({ finished }) => finished));
     onClose();

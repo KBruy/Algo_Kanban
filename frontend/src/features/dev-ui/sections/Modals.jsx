@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/shared/ui/Button';
+import { ConfirmModal } from '@/shared/ui/ConfirmModal';
 import { Modal } from '@/shared/ui/Modal';
 import { Text } from '@/shared/ui/Text';
 
@@ -18,7 +19,7 @@ export function Preview() {
         Duże okno
       </Button>
       <Button variant="outline" onClick={() => setShown('small')}>
-        Małe okno
+        Okno z potwierdzeniem
       </Button>
 
       {shown === 'large' && (
@@ -35,21 +36,14 @@ export function Preview() {
       )}
 
       {shown === 'small' && (
-        <Modal title="Usunąć zadanie?" size="small" onClose={hide}>
-          {(close) => (
-            <div className="space-y-5">
-              <Text>Tej operacji nie da się cofnąć.</Text>
-              <div className="flex justify-end gap-3">
-                <Button variant="outline" onClick={close}>
-                  Anuluj
-                </Button>
-                <Button variant="danger" onClick={close}>
-                  Usuń
-                </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
+        <ConfirmModal
+          title="Usunąć zadanie?"
+          action="Usuń"
+          onConfirm={hide}
+          onClose={hide}
+        >
+          Tej operacji nie da się cofnąć.
+        </ConfirmModal>
       )}
     </div>
   );

@@ -1,8 +1,14 @@
+import { useState } from 'react';
+
 import { Button } from '@/shared/ui/Button';
+import { HoldButton } from '@/shared/ui/HoldButton';
+import { Text } from '@/shared/ui/Text';
 
 export const title = 'Przyciski';
 
 export function Preview() {
+  const [confirmed, setConfirmed] = useState(0);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
@@ -26,6 +32,14 @@ export function Preview() {
         <Button size="small" disabled>
           Nieaktywny
         </Button>
+      </div>
+      <div className="flex items-center gap-4">
+        <HoldButton onConfirm={() => setConfirmed(confirmed + 1)}>
+          Przytrzymaj
+        </HoldButton>
+        <Text size="small" tone="muted">
+          Potwierdzono: {confirmed}
+        </Text>
       </div>
     </div>
   );
