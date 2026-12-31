@@ -1,7 +1,10 @@
+import { useSession } from '@/features/auth/useSession';
+import { canRemoveCard } from '@/features/card/cardAccess';
 import { CardAssignees } from '@/features/card/CardAssignees';
 import { CardDeadline } from '@/features/card/CardDeadline';
 import { EFFORT_OPTIONS, PRIORITY_OPTIONS } from '@/features/card/cardOptions';
 import { CardPlaceFields } from '@/features/card/CardPlaceFields';
+import { CardRemove } from '@/features/card/CardRemove';
 import { CardSelect } from '@/features/card/CardSelect';
 import { CardTags } from '@/features/card/CardTags';
 import { formatDate } from '@/shared/lib/dates';
@@ -11,6 +14,7 @@ import { Person } from '@/shared/ui/Person';
 
 // Boczna kolumna okna karty; actions to zapisy z useCard
 export function CardFacts({ card, board, tags, actions }) {
+  const { user } = useSession();
   const author = board.members.find(
     ({ user_id }) => user_id === card.author_id,
   );
@@ -57,6 +61,12 @@ export function CardFacts({ card, board, tags, actions }) {
           </Fact>
           <Fact label="Utworzono">{formatDate(card.created_at)}</Fact>
         </dl>
+        {canRemoveCard(card, user) && (
+          <CardRemove
+            done={card.is_archived || Boolean(column?.is_done)}
+            onRemove={actions.remove}
+          />
+        )}
       </div>
     </Box>
   );

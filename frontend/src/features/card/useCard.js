@@ -7,9 +7,9 @@ import { useRequest } from '@/shared/api/useRequest';
 const LAST = 1_000_000;
 
 // Karta i jej zmiany; po każdej odświeża się okno, historia i tablica (board
-// z useBoard).
+// z useBoard). onRemoved zamyka okno po usunięciu karty.
 // Błąd zapisu leci dalej i pokazuje go pole, którego dotyczy
-export function useCard(cardId, board) {
+export function useCard(cardId, board, onRemoved) {
   const path = `/cards/${cardId}`;
   const { data, loading, error, reload } = useRequest(path);
   const history = useHistory(cardId);
@@ -41,5 +41,11 @@ export function useCard(cardId, board) {
       on
         ? send(`${path}/tags`, { method: 'POST', body: { tag_id: id } })
         : send(`${path}/tags/${id}`, { method: 'DELETE' }),
+    // karty już nie ma, więc odświeża się tylko tablica
+    remove: async () => {
+      await request(path, { method: 'DELETE' });
+      onRemoved();
+      await board.reload();
+    },
   };
 }
