@@ -47,7 +47,10 @@ export function useListbox({
       ...(!typing && { Home: 0, End: last }),
     };
 
-    if (event.key === 'Escape') close();
+    if (event.key === 'Escape' && open) {
+      event.preventDefault(); // zamyka samą listę, a nie całe okno
+      close();
+    }
     // przycisk sam zamienia Enter na kliknięcie, pole tekstowe nie
     if (typing && open && event.key === 'Enter') choose(active);
     if (!(event.key in moves)) return;

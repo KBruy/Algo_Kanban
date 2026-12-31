@@ -25,6 +25,7 @@ export function CardDetails({ card, board, onUpdate, onClose }) {
         <CardDescription description={card.description} edit={description} />
         <CardFacts
           card={card}
+          onUpdate={onUpdate}
           author={board.members.find(
             ({ user_id }) => user_id === card.author_id,
           )}
