@@ -21,3 +21,15 @@ export function findOnBoard({ panels }, cardId) {
     .flatMap(({ columns }) => columns.flatMap(({ cards }) => cards))
     .find(({ id }) => id === cardId);
 }
+
+// Powód, dla którego backend nie pozwoli zmienić statusu; pusty, gdy można
+export function statusLock(card, { panels, members }) {
+  const isActive = ({ id }) =>
+    members.find(({ user_id }) => user_id === id)?.is_active;
+
+  if (card.is_archived) return 'Karta jest w archiwum';
+  if (!panels.some(({ id }) => id === card.panel_id)) {
+    return 'Panel karty jest zamknięty';
+  }
+  return card.assignees.some(isActive) ? '' : 'Najpierw przypisz osobę';
+}

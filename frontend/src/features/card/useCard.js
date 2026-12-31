@@ -2,6 +2,9 @@ import { findOnBoard } from '@/features/card/cardPlace';
 import { request } from '@/shared/api/client';
 import { useRequest } from '@/shared/api/useRequest';
 
+// Pozycja za ostatnią kartą: backend przycina ją do długości kolumny
+const LAST = 1_000_000;
+
 // Karta i jej zmiany; po każdej odświeża się okno i tablica (board z useBoard).
 // Błąd zapisu leci dalej i pokazuje go pole, którego dotyczy
 export function useCard(cardId, board) {
@@ -19,6 +22,13 @@ export function useCard(cardId, board) {
     error,
     // changes to zmienione pola, np. { title }
     update: (changes) => send(path, { method: 'PATCH', body: changes }),
+    setPanel: (id) =>
+      send(`${path}/panel`, { method: 'POST', body: { panel_id: id } }),
+    setColumn: (id) =>
+      send(`${path}/move`, {
+        method: 'POST',
+        body: { column_id: id, position: LAST },
+      }),
     setAssignee: (id, on) =>
       on
         ? send(`${path}/assignees`, { method: 'POST', body: { user_id: id } })

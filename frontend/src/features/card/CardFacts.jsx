@@ -1,6 +1,7 @@
 import { CardAssignees } from '@/features/card/CardAssignees';
 import { CardDeadline } from '@/features/card/CardDeadline';
 import { EFFORT_OPTIONS, PRIORITY_OPTIONS } from '@/features/card/cardOptions';
+import { CardPlaceFields } from '@/features/card/CardPlaceFields';
 import { CardSelect } from '@/features/card/CardSelect';
 import { CardTags } from '@/features/card/CardTags';
 import { formatDate } from '@/shared/lib/dates';
@@ -13,12 +14,16 @@ export function CardFacts({ card, board, tags, actions }) {
   const author = board.members.find(
     ({ user_id }) => user_id === card.author_id,
   );
-  // bez kolumny karta jest z innej kategorii i tagi z tej do niej nie pasują
+  // bez kolumny karta jest z innej kategorii: panele, kolumny i tagi z tej
+  // do niej nie pasują
   const column = board.columns.find(({ id }) => id === card.column_id);
 
   return (
     <Box layer="subtle">
       <div className="space-y-4">
+        {column && (
+          <CardPlaceFields card={card} board={board} actions={actions} />
+        )}
         <CardSelect
           label="Priorytet"
           options={PRIORITY_OPTIONS}
