@@ -1,20 +1,11 @@
 import { CardDetails } from '@/features/card/CardDetails';
-import { findOnBoard } from '@/features/card/cardPlace';
-import { request } from '@/shared/api/client';
-import { useRequest } from '@/shared/api/useRequest';
+import { useCard } from '@/features/card/useCard';
 import { Modal } from '@/shared/ui/Modal';
 import { RequestMessage } from '@/shared/ui/RequestMessage';
 
-// Pobiera i zapisuje kartę; board to dane z useBoard (panele, kolumny, członkowie)
-export function CardWindow({ cardId, board, onClose }) {
-  const { data, loading, error, reload } = useRequest(`/cards/${cardId}`);
-  const card = data ?? findOnBoard(board, cardId);
-
-  // błąd leci dalej i pokazuje go formularz
-  async function updateCard(changes) {
-    await request(`/cards/${cardId}`, { method: 'PATCH', body: changes });
-    await Promise.all([reload(), board.reload()]);
-  }
+// board to dane z useBoard (panele, kolumny, członkowie), tags to tagi kategorii
+export function CardWindow({ cardId, board, tags, onClose }) {
+  const { card, loading, error, ...actions } = useCard(cardId, board);
 
   if (error || !card) {
     return (
@@ -28,7 +19,8 @@ export function CardWindow({ cardId, board, onClose }) {
     <CardDetails
       card={card}
       board={board}
-      onUpdate={updateCard}
+      tags={tags}
+      actions={actions}
       onClose={onClose}
     />
   );

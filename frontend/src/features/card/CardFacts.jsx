@@ -1,14 +1,21 @@
+import { CardAssignees } from '@/features/card/CardAssignees';
 import { CardDeadline } from '@/features/card/CardDeadline';
 import { EFFORT_OPTIONS, PRIORITY_OPTIONS } from '@/features/card/cardOptions';
 import { CardSelect } from '@/features/card/CardSelect';
+import { CardTags } from '@/features/card/CardTags';
 import { formatDate } from '@/shared/lib/dates';
-import { Badge } from '@/shared/ui/Badge';
 import { Box } from '@/shared/ui/Box';
 import { Fact } from '@/shared/ui/Fact';
 import { Person } from '@/shared/ui/Person';
 
-// Boczna kolumna okna karty; author to osoba z listy członków, nie samo author_id
-export function CardFacts({ card, author, onUpdate }) {
+// Boczna kolumna okna karty; actions to zapisy z useCard
+export function CardFacts({ card, board, tags, actions }) {
+  const author = board.members.find(
+    ({ user_id }) => user_id === card.author_id,
+  );
+  // bez kolumny karta jest z innej kategorii i tagi z tej do niej nie pasują
+  const column = board.columns.find(({ id }) => id === card.column_id);
+
   return (
     <Box layer="subtle">
       <div className="space-y-4">
@@ -16,39 +23,30 @@ export function CardFacts({ card, author, onUpdate }) {
           label="Priorytet"
           options={PRIORITY_OPTIONS}
           value={card.priority}
-          onSave={(priority) => onUpdate({ priority })}
+          onSave={(priority) => actions.update({ priority })}
         />
         <CardSelect
           label="Effort"
           options={EFFORT_OPTIONS}
           value={card.effort}
-          onSave={(effort) => onUpdate({ effort })}
+          onSave={(effort) => actions.update({ effort })}
         />
         <CardDeadline
           deadline={card.deadline}
-          onSave={(deadline) => onUpdate({ deadline })}
+          onSave={(deadline) => actions.update({ deadline })}
+        />
+        <CardAssignees
+          assignees={card.assignees}
+          members={board.members}
+          inDone={column?.is_done}
+          onToggle={actions.setAssignee}
+        />
+        <CardTags
+          tags={card.tags}
+          options={(column && tags) || card.tags}
+          onToggle={actions.setTag}
         />
         <dl className="space-y-4">
-          <Fact label="Przypisani">
-            {card.assignees.length > 0 && (
-              <span className="flex flex-col gap-2">
-                {card.assignees.map((person) => (
-                  <Person key={person.id} person={person} />
-                ))}
-              </span>
-            )}
-          </Fact>
-          <Fact label="Tagi">
-            {card.tags.length > 0 && (
-              <span className="flex flex-wrap gap-1.5">
-                {card.tags.map(({ id, name }) => (
-                  <Badge key={id} tone="outline">
-                    {name}
-                  </Badge>
-                ))}
-              </span>
-            )}
-          </Fact>
           <Fact label="Osoba zgłaszająca">
             {author && <Person person={author} />}
           </Fact>

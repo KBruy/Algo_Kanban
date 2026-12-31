@@ -44,6 +44,7 @@ export function CategoryBoard({ categoryId }) {
           key={openCard.cardId}
           cardId={openCard.cardId}
           board={board}
+          tags={tags.data}
           onClose={openCard.close}
         />
       )}

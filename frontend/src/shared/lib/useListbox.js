@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 
 // Otwieranie listy i wybór strzałkami, wspólne dla Select i MultiSelect.
 // start to pozycja podświetlona po otwarciu, closeOnChoose zamyka po wyborze,
-// typing jest dla pola do pisania: spacja, Home i End działają tam jak w tekście
+// startOpen pokazuje listę od razu, typing jest dla pola do pisania: spacja, Home i End działają tam jak w tekście
 export function useListbox({
   count,
   start,
@@ -10,10 +10,11 @@ export function useListbox({
   onClose,
   closeOnChoose,
   typing,
+  startOpen = false,
 }) {
   const listId = useId();
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(startOpen);
+  const [active, setActive] = useState(startOpen ? Math.max(start, 0) : 0);
 
   function openList(index = Math.max(start, 0)) {
     setActive(index);

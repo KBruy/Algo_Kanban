@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { request } from '@/shared/api/client';
 
@@ -6,6 +6,7 @@ import { request } from '@/shared/api/client';
 // oddaje poprzednie dane z loading: true, żeby widok nie mrugał
 export function useRequest(path) {
   const [result, setResult] = useState({ path: null, data: null, error: '' });
+  const reloads = useRef(0);
 
   useEffect(() => {
     // spóźniona odpowiedź dla poprzedniego path nie nadpisze nowej
@@ -19,9 +20,13 @@ export function useRequest(path) {
     };
   }, [path]);
 
-  // ponowne pobranie, np. po zapisie; gdy path zdążył się zmienić, wynik przepada
+  // ponowne pobranie, np. po zapisie; gdy path zdążył się zmienić albo ruszyło
+  // nowsze pobranie, wynik przepada
   async function reload() {
+    reloads.current += 1;
+    const number = reloads.current;
     const data = await request(path);
+    if (number !== reloads.current) return;
     setResult((now) => (now.path === path ? { path, data, error: '' } : now));
   }
 
