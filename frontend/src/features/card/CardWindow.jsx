@@ -5,7 +5,7 @@ import { RequestMessage } from '@/shared/ui/RequestMessage';
 
 // board to dane z useBoard (panele, kolumny, członkowie), tags to tagi kategorii
 export function CardWindow({ cardId, board, tags, onClose }) {
-  const { card, loading, error, ...actions } = useCard(cardId, board);
+  const { card, loading, error, history, ...actions } = useCard(cardId, board);
 
   if (error || !card) {
     return (
@@ -20,6 +20,7 @@ export function CardWindow({ cardId, board, tags, onClose }) {
       card={card}
       board={board}
       tags={tags}
+      history={history}
       actions={actions}
       onClose={onClose}
     />

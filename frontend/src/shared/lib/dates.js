@@ -15,6 +15,17 @@ export function formatDate(iso) {
   });
 }
 
+// dokładny czas z backendu -> 30.10.2026, 14:05
+export function formatDateTime(iso) {
+  return new Date(iso).toLocaleString('pl-PL', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 // '2026-10-30' -> 30.10
 export function formatShortDate(isoDate) {
   const [, month, day] = isoDate.split('-');

@@ -1,3 +1,4 @@
+import { submitOnCtrlEnter } from '@/shared/lib/submitOnCtrlEnter';
 import { EditActions } from '@/shared/ui/EditActions';
 import { Text } from '@/shared/ui/Text';
 import { Textarea } from '@/shared/ui/Textarea';
@@ -6,20 +7,13 @@ import { Textarea } from '@/shared/ui/Textarea';
 const MAX_LENGTH = 7000;
 
 export function CardDescriptionForm({ edit }) {
-  // sam Enter to nowa linia, więc zapis jest pod Ctrl+Enter (Cmd na Macu)
-  function handleKeyDown(event) {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      event.currentTarget.form.requestSubmit();
-    }
-  }
-
   return (
     <form className="space-y-2" {...edit.formProps}>
       <Textarea
         aria-label="Opis zadania"
         rows={14}
         maxLength={MAX_LENGTH}
-        onKeyDown={handleKeyDown}
+        onKeyDown={submitOnCtrlEnter}
         {...edit.fieldProps}
       />
       <Text size="tiny" tone="muted">
