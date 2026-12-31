@@ -7,7 +7,7 @@ export function FooterBrand() {
       <Logo className="size-7" />
       <p className="text-xs text-muted">
         <span className="font-semibold text-foreground">Algo Kanban</span> · ©
-        2026 Krystian Bury i Monika Świgost dla KN Algo
+        2027 Krystian Bury i Monika Świgost dla KN Algo
       </p>
     </div>
   );
