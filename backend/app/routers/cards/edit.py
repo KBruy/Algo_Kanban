@@ -22,12 +22,26 @@ class CardUpdate(BaseModel):
     deadline: date | None = None
 
 
+def can_edit_content(conn: Connection, card: dict, user: dict) -> bool:
+    """Treść zadania (tytuł i opis) należy do autora, PM-a panelu i admina."""
+    if user["role"] == "admin" or user["id"] == card["author_id"]:
+        return True
+    panel = conn.execute("SELECT pm_id FROM panels WHERE id = %s", (card["panel_id"],)).fetchone()
+    return user["id"] == panel["pm_id"]
+
+
 @router.patch("/cards/{card_id}")
 def update_card(card_id: int, data: CardUpdate, conn: Connection = Depends(get_conn),
                 user: dict = Depends(get_current_user)):
-    """Edycja pól karty; każda zmiana trafia do historii (card_events)."""
+    """Edycja pól karty; każda zmiana trafia do historii (card_events).
+
+    Tytuł i opis zmienia tylko autor, PM panelu albo admin, resztę każdy zalogowany.
+    """
     card = lock_card(conn, card_id)
     changes = data.model_dump(exclude_unset=True)  # tylko pola, które przyszły w żądaniu
+    if changes.keys() & {"title", "description"} and not can_edit_content(conn, card, user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN,
+                            "Tytuł i opis zmienia osoba zgłaszająca, PM panelu albo admin")
 
     if changes.get("title") is not None:
         changes["title"] = changes["title"].strip()

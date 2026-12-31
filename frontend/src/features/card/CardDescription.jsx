@@ -5,14 +5,15 @@ import { Heading } from '@/shared/ui/Heading';
 import { Markdown } from '@/shared/ui/Markdown';
 import { Text } from '@/shared/ui/Text';
 
-// Box rozciąga się do wysokości bocznej kolumny, także przy krótkim opisie
-export function CardDescription({ description, edit }) {
+// Box wypełnia wolne miejsce obok bocznej kolumny, także przy krótkim opisie.
+// Bez canEdit nie ma ołówka
+export function CardDescription({ description, edit, canEdit }) {
   return (
-    <Box>
+    <Box className="grow">
       <section className="space-y-3">
         <div className="flex h-8 items-center gap-2">
           <Heading level={3}>Opis zadania</Heading>
-          {!edit.editing && (
+          {canEdit && !edit.editing && (
             <EditButton label="Edytuj opis" {...edit.openProps} />
           )}
         </div>
