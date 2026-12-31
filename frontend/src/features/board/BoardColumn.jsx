@@ -14,6 +14,7 @@ import { Box } from '@/shared/ui/Box';
 export function BoardColumn({
   column,
   disabled,
+  onOpenCard,
   archivedCount,
   onOpenArchive,
 }) {
@@ -34,7 +35,12 @@ export function BoardColumn({
         >
           <div className="flex min-h-24 flex-col gap-2">
             {column.cards.map((card) => (
-              <DraggableCard key={card.id} card={card} disabled={disabled} />
+              <DraggableCard
+                key={card.id}
+                card={card}
+                disabled={disabled}
+                onOpen={onOpenCard}
+              />
             ))}
           </div>
         </SortableContext>

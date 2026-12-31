@@ -6,7 +6,7 @@ from psycopg import Connection
 CARD_SELECT = """
     SELECT c.id, c.panel_id, c.column_id, c.position, c.title, c.description,
            c.priority, c.effort, c.deadline, c.author_id, c.created_at,
-           cs.days_in_status, cs.is_archived,
+           p.pm_id, cs.days_in_status, cs.is_archived,
            coalesce((SELECT json_agg(json_build_object(
                         'id', u.id, 'first_name', up.first_name, 'last_name', up.last_name)
                         ORDER BY up.last_name)
@@ -20,6 +20,7 @@ CARD_SELECT = """
                      JOIN tags t ON t.id = ct.tag_id
                      WHERE ct.card_id = c.id), '[]') AS tags
     FROM cards c
+    JOIN panels p         ON p.id = c.panel_id
     JOIN v_card_status cs ON cs.card_id = c.id
 """
 

@@ -5,6 +5,7 @@ from psycopg import Connection
 
 from app.db import get_conn
 from app.deps import get_current_user
+from app.images import delete_file
 from app.routers.cards.core import lock_card
 
 router = APIRouter()
@@ -36,10 +37,15 @@ def delete_card(card_id: int, conn: Connection = Depends(get_conn),
     if was_done or card["is_done"]:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Karty, która była w Done, nie można usunąć")
 
-    # komentarze, tagi, przypisania i historia usuwają się kaskadowo
+    files = conn.execute("SELECT file_path FROM attachments WHERE card_id = %s",
+                         (card_id,)).fetchall()
+    # komentarze, zdjęcia, tagi, przypisania i historia usuwają się kaskadowo
     conn.execute("DELETE FROM cards WHERE id = %s", (card_id,))
     conn.execute(
         "UPDATE cards SET position = position - 1"
         " WHERE panel_id = %s AND column_id = %s AND position > %s",
         (card["panel_id"], card["column_id"], card["position"]),
     )
+    # kaskada usuwa tylko wiersze, pliki trzeba skasować z dysku osobno
+    for file in files:
+        delete_file(file["file_path"])

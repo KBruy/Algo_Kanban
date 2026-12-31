@@ -1,0 +1,58 @@
+/* Wygląd treści z komponentu Markdown */
+@layer components {
+  .markdown {
+    @apply space-y-3 wrap-anywhere;
+
+    h4 {
+      @apply border-b border-border pb-1.5 text-2xl font-bold;
+    }
+
+    h5 {
+      @apply border-b border-border pb-1.5 text-xl font-bold;
+    }
+
+    h6 {
+      @apply text-lg font-semibold;
+    }
+
+    :is(h4, h5, h6):not(:first-child) {
+      @apply mt-6;
+    }
+
+    ul {
+      @apply list-disc space-y-1 pl-6;
+    }
+
+    ol {
+      @apply list-decimal space-y-1 pl-6;
+    }
+
+    li > :is(ul, ol) {
+      @apply mt-1;
+    }
+
+    a {
+      @apply text-accent underline underline-offset-2 hover:decoration-2;
+    }
+
+    blockquote {
+      @apply space-y-3 border-l-4 border-border pl-4 text-muted;
+    }
+
+    code {
+      @apply rounded border border-border bg-subtle px-1.5 py-0.5 font-mono text-sm;
+    }
+
+    pre {
+      @apply overflow-x-auto rounded-lg border border-border bg-subtle p-3;
+    }
+
+    pre code {
+      @apply border-0 bg-transparent p-0;
+    }
+
+    hr {
+      @apply border-border;
+    }
+  }
+}

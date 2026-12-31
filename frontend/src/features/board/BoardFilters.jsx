@@ -1,9 +1,6 @@
-import {
-  personOptions,
-  PRIORITY_OPTIONS,
-  tagOptions,
-} from '@/features/board/filterOptions';
+import { personOptions, tagOptions } from '@/features/board/filterOptions';
 import { FilterSelect } from '@/features/board/FilterSelect';
+import { PRIORITY_OPTIONS } from '@/features/card/cardOptions';
 import { Button } from '@/shared/ui/Button';
 import { SearchField } from '@/shared/ui/SearchField';
 
