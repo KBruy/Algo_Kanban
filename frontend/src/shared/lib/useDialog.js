@@ -1,15 +1,28 @@
 import { useEffect, useRef } from 'react';
 
 // Otwiera okno od razu po wstawieniu na stronę. Każde zamknięcie (Escape, tło,
-// przycisk) idzie przez close(), a onClose przychodzi dopiero po animacji
-export function useDialog(onClose) {
+// przycisk) najpierw pyta canClose, a onClose przychodzi dopiero po animacji
+export function useDialog(onClose, canClose = () => true) {
   const ref = useRef(null);
 
   useEffect(() => {
     if (!ref.current.open) ref.current.showModal();
   }, []);
 
-  const close = () => ref.current.close();
+  // Escape zamyka okno sama przeglądarka, tu można ją tylko zatrzymać.
+  // Słucha cała strona, żeby działało niezależnie od tego, gdzie jest fokus
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (!canClose()) event.preventDefault();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [canClose]);
+
+  function close() {
+    if (canClose()) ref.current.close();
+  }
 
   async function handleClose({ currentTarget }) {
     const animations = currentTarget.getAnimations();

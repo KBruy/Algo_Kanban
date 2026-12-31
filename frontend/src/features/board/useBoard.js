@@ -21,7 +21,7 @@ export function useBoard(categoryId, query) {
 
   const loading = board.loading || people.loading;
   const error = board.error || people.error;
-  const rest = { members, moveCard, loading, error };
+  const rest = { members, moveCard, reload: board.reload, loading, error };
   if (!board.data || !members) return { panels: [], shown: [], ...rest };
 
   const panels = board.data.panels.map((panel) => ({

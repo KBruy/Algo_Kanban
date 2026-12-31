@@ -13,9 +13,17 @@ const SIZES = {
 // Okno na środku strony. Jest otwarte, dopóki rodzic je wyświetla:
 // {open && <Modal title="…" onClose={() => setOpen(false)}>…</Modal>}
 // children może być funkcją, która dostaje close, np. dla przycisku „Anuluj”
-export function Modal({ title, subtitle, size = 'large', onClose, children }) {
+// canClose może zatrzymać zamykanie, np. gdy są niezapisane zmiany
+export function Modal({
+  title,
+  subtitle,
+  size = 'large',
+  canClose,
+  onClose,
+  children,
+}) {
   const titleId = useId();
-  const { close, dialogProps } = useDialog(onClose);
+  const { close, dialogProps } = useDialog(onClose, canClose);
 
   return (
     <PopDialog

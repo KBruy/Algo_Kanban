@@ -1,19 +1,24 @@
+import { CardDescriptionForm } from '@/features/card/CardDescriptionForm';
 import { Box } from '@/shared/ui/Box';
+import { EditButton } from '@/shared/ui/EditButton';
 import { Heading } from '@/shared/ui/Heading';
 import { Markdown } from '@/shared/ui/Markdown';
 import { Text } from '@/shared/ui/Text';
 
 // Box rozciąga się do wysokości bocznej kolumny, także przy krótkim opisie
-export function CardDescription({ description }) {
+export function CardDescription({ description, edit }) {
   return (
     <Box>
       <section className="space-y-3">
-        <Heading level={3}>Opis zadania</Heading>
-        {description ? (
-          <Markdown>{description}</Markdown>
-        ) : (
-          <Text tone="muted">Brak opisu</Text>
-        )}
+        <div className="flex h-8 items-center gap-2">
+          <Heading level={3}>Opis zadania</Heading>
+          {!edit.editing && (
+            <EditButton label="Edytuj opis" {...edit.openProps} />
+          )}
+        </div>
+        {edit.editing && <CardDescriptionForm edit={edit} />}
+        {!edit.editing && description && <Markdown>{description}</Markdown>}
+        {!edit.editing && !description && <Text tone="muted">Brak opisu</Text>}
       </section>
     </Box>
   );
